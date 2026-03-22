@@ -1,19 +1,23 @@
 # CrAIdle Frontend
 
-## Wallet Integration with ethers.js and MetaMask
-
-This frontend provides wallet connection functionality using ethers.js v6 and MetaMask.
+Sci-fi Farmville-style isometric UI for AI agent incubation.
 
 ## Features
 
-- **Wallet Connection**: Connect to MetaMask wallet
-- **Balance Display**: Shows connected wallet's ETH balance
-- **Vault Interaction**: Deposit ETH to any vault contract address
-- **Token Deployment**: Deploy ERC-20 tokens via AgentTokenFactory
+- **Isometric Incubator** - 3D-style incubation chamber with animated rings
+- **Egg Stage** - Animated egg with rocking motion before hatching
+- **Hatching Sequence** - Egg cracks and shakes before hatching
+- **Creature with Stats** - Hatched creature displays energy/intelligence/health
+- **Wallet Integration** - MetaMask connection via ethers.js v6
+- **Vault Deposit** - Deposit ETH to fill incubator and hatch your agent
+
+## Tech Stack
+
+- Vanilla HTML/CSS/JS
+- ethers.js v6 for wallet connection
+- Google Fonts (Orbitron, Rajdhani)
 
 ## Running Locally
-
-### Option 1: Simple HTTP Server
 
 ```bash
 cd frontend
@@ -24,35 +28,24 @@ npx serve .
 
 Then open http://localhost:8080
 
-### Option 2: With Local Blockchain
-
-1. Start a local Hardhat node:
-```bash
-cd ..
-npx hardhat node
-```
-
-2. Update `FACTORY_ADDRESS` in `index.html` with your deployed contract address
-
-3. Open the frontend and connect to localhost network (Chain ID: 31337)
-
 ## Networks Supported
 
-- Localhost (Chain ID: 31337)
 - Base Sepolia (Chain ID: 84532)
 - Base Mainnet (Chain ID: 8453)
+- Localhost (Chain ID: 31337)
 - Sepolia (Chain ID: 11155111)
-- Ethereum Mainnet (Chain ID: 1)
 
-## Contract Addresses
+## Game Flow
 
-Update these in the code for your deployment:
+1. Connect wallet
+2. Deposit ETH to vault
+3. Watch incubation progress fill
+4. Once full (1.0 ETH), click "Hatch Now"
+5. Watch the hatching sequence
+6. Your AI agent creature is born!
 
-- `FACTORY_ADDRESS` - AgentTokenFactory contract address
+## Contract Integration
 
-## Usage
-
-1. Click "Connect Wallet" to connect MetaMask
-2. View your ETH balance
-3. Enter a vault address to check balance or deposit
-4. Use the token deployment form to create new ERC-20 tokens (0.01 ETH fee)
+Update contract addresses in `index.html` for production:
+- Vault contract address
+- AgentTokenFactory address

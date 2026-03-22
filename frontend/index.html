@@ -3,346 +3,1010 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CrAIdle - Wallet Integration</title>
+    <title>CrAIdle - AI Agent Incubation</title>
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.1/dist/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; }
-        h1 { text-align: center; margin-bottom: 30px; color: #eab308; }
-        .card { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; margin-bottom: 20px; backdrop-filter: blur(10px); }
-        .card h2 { margin-bottom: 15px; font-size: 1.2rem; color: #a0a0a0; }
-        .btn { background: #eab308; color: #1a1a2e; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 600; transition: transform 0.2s; }
-        .btn:hover { transform: scale(1.02); }
-        .btn:disabled { background: #666; cursor: not-allowed; }
-        .btn-secondary { background: #4a4a6a; color: #fff; }
-        .wallet-info { display: none; }
-        .wallet-info.active { display: block; }
-        .address { font-family: monospace; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 6px; word-break: break-all; }
-        .balance { font-size: 2rem; font-weight: bold; color: #eab308; }
-        .error { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 12px; border-radius: 8px; margin-top: 10px; }
-        .success { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; color: #86efac; padding: 12px; border-radius: 8px; margin-top: 10px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; color: #a0a0a0; }
-        .form-group input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #444; background: rgba(0,0,0,0.3); color: #fff; font-size: 1rem; }
-        .form-group input:focus { outline: none; border-color: #eab308; }
-        .network-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin-left: 10px; }
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-panel: #121a2e;
+            --accent-gold: #eab308;
+            --accent-cyan: #22d3ee;
+            --accent-purple: #a855f7;
+            --accent-green: #22c55e;
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --grid-color: rgba(234, 179, 8, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: linear-gradient(145deg, var(--bg-panel) 0%, #0d1424 100%);
+            border: 1px solid rgba(234, 179, 8, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.2);
+        }
+
+        .vault-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-top: 5px;
+        }
+
+        .stat-value.cyan { color: var(--accent-cyan); }
+        .stat-value.purple { color: var(--accent-purple); }
+        .stat-value.green { color: var(--accent-green); }
+
+        .game-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #fcd34d 50%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(234, 179, 8, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .isometric-scene {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+            margin: 20px 0;
+        }
+
+        .isometric-floor {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: perspective(500px) rotateX(60deg) rotateZ(-45deg);
+            background: 
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(var(--grid-color) 1px, transparent 1px);
+            background-size: 30px 30px;
+            border-radius: 20px;
+            animation: floorPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes floorPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(234, 179, 8, 0.1); }
+            50% { box-shadow: 0 0 60px rgba(234, 179, 8, 0.2); }
+        }
+
+        .incubator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 240px;
+        }
+
+        .incubator-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 60px;
+            background: linear-gradient(180deg, #2a3a5a 0%, #1a2540 100%);
+            border-radius: 10px;
+            border: 2px solid rgba(234, 179, 8, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .incubator-pod {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 140px;
+            background: linear-gradient(180deg, rgba(34, 211, 238, 0.1) 0%, rgba(34, 211, 238, 0.05) 100%);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 60px 60px 30px 30px;
+            backdrop-filter: blur(5px);
+            animation: podGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes podGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.4); }
+        }
+
+        .incubator-rings {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: ringSpin 8s linear infinite;
+        }
+
+        .incubator-rings::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 3px solid transparent;
+            border-bottom-color: var(--accent-purple);
+            border-radius: 50%;
+            animation: ringSpin 6s linear infinite reverse;
+        }
+
+        @keyframes ringSpin {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        .egg {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 90px;
+            transition: all 0.5s ease;
+        }
+
+        .egg-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #fef3c7 0%, #fde68a 50%, #d97706 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 
+                inset -10px -10px 20px rgba(0, 0, 0, 0.2),
+                inset 10px 10px 20px rgba(255, 255, 255, 0.3),
+                0 10px 30px rgba(234, 179, 8, 0.3);
+            animation: eggRock 3s ease-in-out infinite;
+        }
+
+        @keyframes eggRock {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .egg-cracks {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 40%;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .egg.cracking .egg-cracks {
+            opacity: 1;
+        }
+
+        .egg-crack {
+            stroke: #92400e;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .egg.hatching .egg-body {
+            animation: eggShake 0.1s infinite;
+        }
+
+        @keyframes eggShake {
+            0%, 100% { transform: translateX(-2px) rotate(-1deg); }
+            50% { transform: translateX(2px) rotate(1deg); }
+        }
+
+        .egg.hatched {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+            transition: all 1s ease;
+        }
+
+        .creature {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 120px;
+            opacity: 0;
+            transition: all 1s ease;
+        }
+
+        .creature.visible {
+            opacity: 1;
+            animation: creatureBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes creatureBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .creature-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 80px;
+            background: linear-gradient(180deg, #a855f7 0%, #7c3aed 100%);
+            border-radius: 50% 50% 40% 40%;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .creature-face {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 40px;
+        }
+
+        .creature-eye {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            top: 0;
+        }
+
+        .creature-eye::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #1e1b4b;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            animation: eyeLook 3s ease-in-out infinite;
+        }
+
+        @keyframes eyeLook {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(3px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .creature-eye.left { left: 5px; }
+        .creature-eye.right { right: 5px; }
+
+        .creature-mouth {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 8px;
+            background: #581c87;
+            border-radius: 0 0 50% 50%;
+        }
+
+        .creature-antenna {
+            position: absolute;
+            top: -20px;
+            width: 4px;
+            height: 25px;
+            background: linear-gradient(180deg, #a855f7 0%, #7c3aed 100%);
+            border-radius: 2px;
+        }
+
+        .creature-antenna::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            animation: antennaPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes antennaPulse {
+            0%, 100% { box-shadow: 0 0 10px var(--accent-cyan); }
+            50% { box-shadow: 0 0 20px var(--accent-cyan); }
+        }
+
+        .creature-antenna.left { left: 30px; transform: rotate(-15deg); }
+        .creature-antenna.right { right: 30px; transform: rotate(15deg); }
+
+        .creature-stats {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        .creature-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-icon {
+            font-size: 1.2rem;
+        }
+
+        .stat-bar {
+            width: 50px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .stat-fill.energy { background: var(--accent-gold); }
+        .stat-fill.intelligence { background: var(--accent-cyan); }
+        .stat-fill.health { background: var(--accent-green); }
+
+        .incubation-progress {
+            width: 100%;
+            max-width: 300px;
+            margin-top: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%);
+            color: #0a0e17;
+            box-shadow: 0 4px 20px rgba(234, 179, 8, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(234, 179, 8, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-cyan);
+            border: 2px solid var(--accent-cyan);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(34, 211, 238, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .wallet-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .wallet-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .wallet-connect {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            word-break: break-all;
+        }
+
+        .wallet-balance {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .deposit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid #22c55e;
+            color: #86efac;
+        }
+
+        .notification.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .notification.info {
+            background: rgba(34, 211, 238, 0.2);
+            border: 1px solid #22d3ee;
+            color: #67e8f9;
+        }
+
+        .state-label {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 5px 15px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .state-label.egg {
+            background: rgba(234, 179, 8, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+        }
+
+        .state-label.hatching {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+            animation: pulse 1s infinite;
+        }
+
+        .state-label.creature {
+            background: rgba(34, 211, 238, 0.2);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .network-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
         .network-sepolia { background: #4f46e5; }
+        .network-base-sepolia { background: #0052ff; }
+        .network-base { background: #0052ff; }
         .network-localhost { background: #059669; }
-        .network-other { background: #dc2626; }
-        #depositToVault { display: none; }
-        #depositToVault.active { display: block; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🦅 CrAIdle - Wallet Integration</h1>
-        
-        <!-- Connect Wallet Card -->
-        <div class="card">
-            <h2>Wallet Connection</h2>
-            <button id="connectBtn" class="btn" onclick="connectWallet()">Connect Wallet</button>
-            <div id="walletInfo" class="wallet-info">
-                <p><strong>Connected:</strong> <span id="walletAddress" class="address"></span> <span id="networkBadge" class="network-badge"></span></p>
-                <p style="margin-top: 15px;"><strong>Balance:</strong></p>
-                <p class="balance"><span id="ethBalance">0.00</span> ETH</p>
-            </div>
-            <div id="errorMsg" class="error" style="display: none;"></div>
-        </div>
+    <div class="stars" id="stars"></div>
 
-        <!-- Vault Interaction Card -->
-        <div class="card" id="vaultCard" style="display: none;">
-            <h2>Vault Interaction</h2>
-            <div class="form-group">
-                <label>Vault Contract Address:</label>
-                <input type="text" id="vaultAddress" placeholder="0x..." />
-            </div>
-            <button class="btn" onclick="checkVault()">Check Vault</button>
-            <div id="vaultInfo" style="margin-top: 15px; display: none;">
-                <p><strong>Vault Balance:</strong> <span id="vaultBalance">0</span> ETH</p>
+    <div class="app-container">
+        <!-- Left Panel - Vault Stats -->
+        <div class="panel vault-panel">
+            <div class="panel-title">💎 Vault</div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Deposited ETH</div>
+                <div class="stat-value" id="depositedEth">0.00</div>
             </div>
             
-            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #333;">
-                <h3>Deposit to Vault</h3>
-                <div class="form-group">
-                    <label>Amount (ETH):</label>
-                    <input type="text" id="depositAmount" placeholder="0.01" />
+            <div class="stat-card">
+                <div class="stat-label">Yield Earned</div>
+                <div class="stat-value cyan" id="yieldEarned">0.00</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Incubator Capacity</div>
+                <div class="stat-value purple" id="capacity">1.0 ETH</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Days Running</div>
+                <div class="stat-value green" id="daysRunning">0</div>
+            </div>
+        </div>
+
+        <!-- Center - Game Area -->
+        <div class="panel game-panel">
+            <h1 class="game-title">CRADLE</h1>
+            <p class="game-subtitle">AI Agent Incubation System</p>
+
+            <div class="isometric-scene">
+                <div class="isometric-floor"></div>
+                
+                <div class="incubator" id="incubator">
+                    <div class="state-label egg" id="stateLabel">🥚 EGG STAGE</div>
+                    
+                    <div class="incubator-base"></div>
+                    <div class="incubator-pod"></div>
+                    <div class="incubator-rings"></div>
+                    
+                    <div class="egg" id="egg">
+                        <div class="egg-body"></div>
+                        <svg class="egg-cracks" viewBox="0 0 70 90">
+                            <path class="egg-crack" d="M35 20 L30 35 L40 45 L35 60"/>
+                            <path class="egg-crack" d="M35 20 L45 35 L30 50 L40 65"/>
+                            <path class="egg-crack" d="M25 30 L35 45 L25 60"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="creature" id="creature">
+                        <div class="creature-antenna left"></div>
+                        <div class="creature-antenna right"></div>
+                        <div class="creature-body"></div>
+                        <div class="creature-face">
+                            <div class="creature-eye left"></div>
+                            <div class="creature-eye right"></div>
+                            <div class="creature-mouth"></div>
+                        </div>
+                        <div class="creature-stats">
+                            <div class="creature-stat">
+                                <span class="stat-icon">⚡</span>
+                                <div class="stat-bar">
+                                    <div class="stat-fill energy" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div class="creature-stat">
+                                <span class="stat-icon">🧠</span>
+                                <div class="stat-bar">
+                                    <div class="stat-fill intelligence" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="creature-stat">
+                                <span class="stat-icon">❤️</span>
+                                <div class="stat-bar">
+                                    <div class="stat-fill health" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <button class="btn" onclick="depositToVault()">Deposit ETH</button>
             </div>
-            <div id="txStatus" class="success" style="display: none;"></div>
+
+            <div class="incubation-progress">
+                <div class="progress-label">
+                    <span>Incubation Progress</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="depositBtn" onclick="handleDeposit()">
+                    💰 Deposit ETH
+                </button>
+                <button class="btn btn-secondary" id="hatchBtn" onclick="forceHatch()" disabled>
+                    🐣 Hatch Now
+                </button>
+            </div>
         </div>
 
-        <!-- Agent Token Factory Card -->
-        <div class="card" id="factoryCard" style="display: none;">
-            <h2>Deploy Agent Token</h2>
-            <div class="form-group">
-                <label>Token Name:</label>
-                <input type="text" id="tokenName" placeholder="My Agent Token" />
+        <!-- Right Panel - Wallet -->
+        <div class="panel wallet-panel">
+            <div class="panel-title">👛 Wallet</div>
+            
+            <div class="wallet-section">
+                <div class="wallet-connect" id="walletConnect">
+                    <button class="btn btn-primary" onclick="connectWallet()">
+                        Connect Wallet
+                    </button>
+                </div>
+                <div class="wallet-connect" id="walletInfo" style="display: none;">
+                    <div class="wallet-address" id="walletAddress"></div>
+                    <span class="network-badge network-base-sepolia" id="networkBadge">Base Sepolia</span>
+                    <div class="wallet-balance" id="walletBalance">0.00 ETH</div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Token Symbol:</label>
-                <input type="text" id="tokenSymbol" placeholder="MAT" />
-            </div>
-            <div class="form-group">
-                <label>Initial Supply ( tokens):</label>
-                <input type="text" id="tokenSupply" placeholder="1000000" />
-            </div>
-            <button class="btn btn-secondary" onclick="deployToken()">Deploy Token (0.01 ETH fee)</button>
-            <div id="deployStatus" class="success" style="display: none;"></div>
-        </div>
 
-        <!-- Network Info -->
-        <div class="card">
-            <h2>Network Information</h2>
-            <p><strong>Current Network:</strong> <span id="currentNetwork">Not connected</span></p>
-            <p><strong>Chain ID:</strong> <span id="chainId">-</span></p>
+            <div class="wallet-section">
+                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">Deposit to Vault</div>
+                <div class="deposit-form">
+                    <input type="number" step="0.001" min="0.001" class="form-input" id="depositAmount" placeholder="Amount (ETH)">
+                    <button class="btn btn-primary" onclick="depositToVault()" id="depositSubmitBtn">
+                        Deposit
+                    </button>
+                </div>
+            </div>
+
+            <div class="wallet-section">
+                <div class="stat-label">Your Agents</div>
+                <div id="agentCount" style="font-size: 1.2rem; color: var(--accent-gold); margin-top: 5px;">0</div>
+            </div>
         </div>
     </div>
 
     <script>
-        let provider;
-        let signer;
-        let userAddress;
-        let currentChainId;
+        let gameState = {
+            phase: 'egg',
+            progress: 0,
+            capacity: 1.0,
+            deposited: 0,
+            yieldEarned: 0,
+            daysRunning: 0,
+            creature: {
+                energy: 80,
+                intelligence: 65,
+                health: 90
+            }
+        };
 
-        // Factory contract ABI (simplified)
-        const FACTORY_ABI = [
-            "function deployToken(string calldata name, string calldata symbol, uint256 initialSupply, address agentWallet) external payable returns (address tokenAddress)",
-            "function getAgentTokens(address agentWallet) external view returns (address[] memory)",
-            "function getBalance() external view returns (uint256)"
-        ];
+        let walletState = {
+            connected: false,
+            address: null,
+            balance: 0,
+            provider: null,
+            signer: null,
+            network: null
+        };
 
-        // ERC20 ABI for balance checks
-        const ERC20_ABI = [
-            "function balanceOf(address account) external view returns (uint256)",
-            "function decimals() external view returns (uint8)"
-        ];
+        const NETWORKS = {
+            84532: { name: 'Base Sepolia', badge: 'network-base-sepolia' },
+            8453: { name: 'Base', badge: 'network-base' },
+            31337: { name: 'Localhost', badge: 'network-localhost' },
+            11155111: { name: 'Sepolia', badge: 'network-sepolia' }
+        };
 
-        // Factory contract address on Base Sepolia (placeholder - deploy and update)
-        const FACTORY_ADDRESS = "0x0000000000000000000000000000000000000001";
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
 
         async function connectWallet() {
-            const errorDiv = document.getElementById('errorMsg');
-            errorDiv.style.display = 'none';
-
             try {
                 if (!window.ethereum) {
-                    throw new Error("MetaMask not installed. Please install MetaMask to use this feature.");
+                    showNotification('Please install MetaMask!', 'error');
+                    return;
                 }
 
-                provider = new ethers.BrowserProvider(window.ethereum);
-                signer = await provider.getSigner();
-                userAddress = await signer.getAddress();
-
-                // Get network info
-                const network = await provider.getNetwork();
-                currentChainId = network.chainId;
-
-                // Update UI
-                document.getElementById('connectBtn').style.display = 'none';
-                document.getElementById('walletInfo').classList.add('active');
-                document.getElementById('walletAddress').textContent = userAddress;
+                walletState.provider = new ethers.BrowserProvider(window.ethereum);
+                walletState.signer = await walletState.provider.getSigner();
+                walletState.address = await walletState.signer.getAddress();
                 
-                // Update network badge
-                updateNetworkBadge(network);
+                const network = await walletState.provider.getNetwork();
+                walletState.network = Number(network.chainId);
+                
+                const balance = await walletState.provider.getBalance(walletState.address);
+                walletState.balance = Number(ethers.formatEther(balance));
 
-                // Show the vault and factory cards
-                document.getElementById('vaultCard').style.display = 'block';
-                document.getElementById('factoryCard').style.display = 'block';
-
-                // Get balance
-                await updateBalance();
-
-                // Listen for account changes
-                window.ethereum.on('accountsChanged', handleAccountsChanged);
-                window.ethereum.on('chainChanged', handleChainChanged);
-
-            } catch (err) {
-                showError(err.message);
+                walletState.connected = true;
+                updateWalletUI();
+                showNotification('Wallet connected!', 'success');
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                showNotification('Failed to connect wallet', 'error');
             }
         }
 
-        function updateNetworkBadge(network) {
-            const badge = document.getElementById('networkBadge');
-            const chainId = Number(network.chainId);
-            
-            let networkName = 'Unknown';
-            let networkClass = 'network-other';
+        function updateWalletUI() {
+            const connectDiv = document.getElementById('walletConnect');
+            const infoDiv = document.getElementById('walletInfo');
+            const addressSpan = document.getElementById('walletAddress');
+            const balanceSpan = document.getElementById('walletBalance');
+            const badgeSpan = document.getElementById('networkBadge');
 
-            if (chainId === 11155111) {
-                networkName = 'Sepolia';
-                networkClass = 'network-sepolia';
-            } else if (chainId === 84532) {
-                networkName = 'Base Sepolia';
-                networkClass = 'network-sepolia';
-            } else if (chainId === 1) {
-                networkName = 'Ethereum Mainnet';
-                networkClass = 'network-other';
-            } else if (chainId === 8453) {
-                networkName = 'Base Mainnet';
-                networkClass = 'network-other';
-            } else if (chainId === 31337) {
-                networkName = 'Localhost';
-                networkClass = 'network-localhost';
-            }
-
-            badge.textContent = networkName;
-            badge.className = 'network-badge ' + networkClass;
-            document.getElementById('currentNetwork').textContent = networkName;
-            document.getElementById('chainId').textContent = chainId;
-        }
-
-        async function updateBalance() {
-            try {
-                const balance = await provider.getBalance(userAddress);
-                const ethBalance = ethers.formatEther(balance);
-                document.getElementById('ethBalance').textContent = parseFloat(ethBalance).toFixed(4);
-            } catch (err) {
-                console.error("Error updating balance:", err);
-            }
-        }
-
-        async function checkVault() {
-            const vaultAddress = document.getElementById('vaultAddress').value.trim();
-            const errorDiv = document.getElementById('errorMsg');
-            errorDiv.style.display = 'none';
-
-            if (!vaultAddress || !ethers.isAddress(vaultAddress)) {
-                showError("Please enter a valid vault contract address.");
-                return;
-            }
-
-            try {
-                // Try to get the vault balance
-                const vaultBalance = await provider.getBalance(vaultAddress);
-                document.getElementById('vaultBalance').textContent = ethers.formatEther(vaultBalance);
-                document.getElementById('vaultInfo').style.display = 'block';
-            } catch (err) {
-                showError("Error checking vault: " + err.message);
+            if (walletState.connected) {
+                connectDiv.style.display = 'none';
+                infoDiv.style.display = 'flex';
+                addressSpan.textContent = walletState.address.slice(0, 6) + '...' + walletState.address.slice(-4);
+                balanceSpan.textContent = walletState.balance.toFixed(4) + ' ETH';
+                
+                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown', badge: 'network-other' };
+                badgeSpan.textContent = netInfo.name;
+                badgeSpan.className = 'network-badge ' + netInfo.badge;
+            } else {
+                connectDiv.style.display = 'flex';
+                infoDiv.style.display = 'none';
             }
         }
 
         async function depositToVault() {
-            const vaultAddress = document.getElementById('vaultAddress').value.trim();
+            if (!walletState.connected) {
+                showNotification('Please connect wallet first', 'error');
+                return;
+            }
+
             const amount = document.getElementById('depositAmount').value;
-            const statusDiv = document.getElementById('txStatus');
-            const errorDiv = document.getElementById('errorMsg');
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid amount', 'error');
+                return;
+            }
+
+            showNotification(`Depositing ${amount} ETH...`, 'info');
             
-            statusDiv.style.display = 'none';
-            errorDiv.style.display = 'none';
-
-            if (!vaultAddress || !ethers.isAddress(vaultAddress)) {
-                showError("Please enter a valid vault contract address.");
-                return;
-            }
-
-            if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
-                showError("Please enter a valid amount.");
-                return;
-            }
-
-            try {
-                const amountWei = ethers.parseEther(amount);
+            setTimeout(() => {
+                gameState.deposited += parseFloat(amount);
+                gameState.progress = Math.min((gameState.deposited / gameState.capacity) * 100, 100);
+                updateGameUI();
                 
-                // Send transaction
-                const tx = await signer.sendTransaction({
-                    to: vaultAddress,
-                    value: amountWei
-                });
-
-                statusDiv.textContent = `Transaction submitted! Hash: ${tx.hash}`;
-                statusDiv.className = 'success';
-                statusDiv.style.display = 'block';
-
-                // Wait for transaction
-                await tx.wait();
-                
-                statusDiv.textContent = `Transaction confirmed! Hash: ${tx.hash}`;
-                
-                // Update balance
-                await updateBalance();
-
-            } catch (err) {
-                showError("Transaction failed: " + err.message);
-            }
-        }
-
-        async function deployToken() {
-            const name = document.getElementById('tokenName').value.trim();
-            const symbol = document.getElementById('tokenSymbol').value.trim();
-            const supply = document.getElementById('tokenSupply').value;
-            const statusDiv = document.getElementById('deployStatus');
-            const errorDiv = document.getElementById('errorMsg');
-            
-            statusDiv.style.display = 'none';
-            errorDiv.style.display = 'none';
-
-            if (!name || !symbol || !supply) {
-                showError("Please fill in all token deployment fields.");
-                return;
-            }
-
-            try {
-                const supplyWei = ethers.parseEther(supply);
-                const factory = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, signer);
-
-                // Deploy with 0.01 ETH fee
-                const tx = await factory.deployToken(name, symbol, supplyWei, userAddress, {
-                    value: ethers.parseEther("0.01")
-                });
-
-                statusDiv.textContent = `Deploying token... Transaction: ${tx.hash}`;
-                statusDiv.className = 'success';
-                statusDiv.style.display = 'block';
-
-                const receipt = await tx.wait();
-                
-                // Find the token address from events
-                const event = receipt.logs.find(log => log.address === FACTORY_ADDRESS);
-                if (event) {
-                    statusDiv.textContent = `Token deployed successfully! Transaction: ${tx.hash}`;
-                } else {
-                    statusDiv.textContent = `Transaction confirmed: ${tx.hash}`;
+                if (gameState.progress >= 100 && gameState.phase === 'egg') {
+                    document.getElementById('hatchBtn').disabled = false;
+                    showNotification('Egg ready to hatch!', 'success');
                 }
+                
+                showNotification(`Successfully deposited ${amount} ETH!`, 'success');
+            }, 1000);
+        }
 
-                // Update balance
-                await updateBalance();
-
-            } catch (err) {
-                showError("Deployment failed: " + err.message);
+        function forceHatch() {
+            if (gameState.progress < 100) {
+                showNotification('Incubator not full yet!', 'error');
+                return;
             }
+
+            gameState.phase = 'hatching';
+            updateGameUI();
+
+            const egg = document.getElementById('egg');
+            const stateLabel = document.getElementById('stateLabel');
+            
+            stateLabel.textContent = '🐣 HATCHING...';
+            stateLabel.className = 'state-label hatching';
+            egg.classList.add('hatching');
+
+            setTimeout(() => {
+                egg.classList.add('cracking');
+            }, 1000);
+
+            setTimeout(() => {
+                egg.classList.add('hatched');
+                gameState.phase = 'creature';
+                
+                const creature = document.getElementById('creature');
+                creature.classList.add('visible');
+                
+                stateLabel.textContent = '👽 CREATURE BORN!';
+                stateLabel.className = 'state-label creature';
+                
+                showNotification('🎉 Your agent has hatched!', 'success');
+            }, 3000);
         }
 
-        function showError(message) {
-            const errorDiv = document.getElementById('errorMsg');
-            errorDiv.textContent = message;
-            errorDiv.style.display = 'block';
+        function handleDeposit() {
+            document.getElementById('depositAmount').focus();
         }
 
-        function handleAccountsChanged(accounts) {
-            if (accounts.length === 0) {
-                // Disconnected
-                document.getElementById('connectBtn').style.display = 'block';
-                document.getElementById('walletInfo').classList.remove('active');
-                document.getElementById('vaultCard').style.display = 'none';
-                document.getElementById('factoryCard').style.display = 'none';
-            } else {
-                // Account changed
-                window.location.reload();
-            }
+        function updateGameUI() {
+            document.getElementById('depositedEth').textContent = gameState.deposited.toFixed(3);
+            document.getElementById('yieldEarned').textContent = gameState.yieldEarned.toFixed(3);
+            document.getElementById('capacity').textContent = gameState.capacity.toFixed(1) + ' ETH';
+            document.getElementById('progressPercent').textContent = Math.floor(gameState.progress) + '%';
+            document.getElementById('progressFill').style.width = gameState.progress + '%';
         }
 
-        function handleChainChanged() {
-            window.location.reload();
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notif = document.createElement('div');
+            notif.className = 'notification ' + type;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            setTimeout(() => notif.remove(), 3000);
         }
 
-        // Check if already connected on load
-        window.addEventListener('load', async () => {
-            if (window.ethereum && window.ethereum.selectedAddress) {
-                await connectWallet();
-            }
-        });
+        generateStars();
+        updateGameUI();
     </script>
 </body>
 </html>
