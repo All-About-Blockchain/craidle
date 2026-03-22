@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrAIdle - Wallet Integration</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.1/dist/ethers.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 30px; color: #eab308; }
+        .card { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; margin-bottom: 20px; backdrop-filter: blur(10px); }
+        .card h2 { margin-bottom: 15px; font-size: 1.2rem; color: #a0a0a0; }
+        .btn { background: #eab308; color: #1a1a2e; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 600; transition: transform 0.2s; }
+        .btn:hover { transform: scale(1.02); }
+        .btn:disabled { background: #666; cursor: not-allowed; }
+        .btn-secondary { background: #4a4a6a; color: #fff; }
+        .wallet-info { display: none; }
+        .wallet-info.active { display: block; }
+        .address { font-family: monospace; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 6px; word-break: break-all; }
+        .balance { font-size: 2rem; font-weight: bold; color: #eab308; }
+        .error { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 12px; border-radius: 8px; margin-top: 10px; }
+        .success { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; color: #86efac; padding: 12px; border-radius: 8px; margin-top: 10px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #a0a0a0; }
+        .form-group input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #444; background: rgba(0,0,0,0.3); color: #fff; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #eab308; }
+        .network-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin-left: 10px; }
+        .network-sepolia { background: #4f46e5; }
+        .network-localhost { background: #059669; }
+        .network-other { background: #dc2626; }
+        #depositToVault { display: none; }
+        #depositToVault.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦅 CrAIdle - Wallet Integration</h1>
+        
+        <!-- Connect Wallet Card -->
+        <div class="card">
+            <h2>Wallet Connection</h2>
+            <button id="connectBtn" class="btn" onclick="connectWallet()">Connect Wallet</button>
+            <div id="walletInfo" class="wallet-info">
+                <p><strong>Connected:</strong> <span id="walletAddress" class="address"></span> <span id="networkBadge" class="network-badge"></span></p>
+                <p style="margin-top: 15px;"><strong>Balance:</strong></p>
+                <p class="balance"><span id="ethBalance">0.00</span> ETH</p>
+            </div>
+            <div id="errorMsg" class="error" style="display: none;"></div>
+        </div>
+
+        <!-- Vault Interaction Card -->
+        <div class="card" id="vaultCard" style="display: none;">
+            <h2>Vault Interaction</h2>
+            <div class="form-group">
+                <label>Vault Contract Address:</label>
+                <input type="text" id="vaultAddress" placeholder="0x..." />
+            </div>
+            <button class="btn" onclick="checkVault()">Check Vault</button>
+            <div id="vaultInfo" style="margin-top: 15px; display: none;">
+                <p><strong>Vault Balance:</strong> <span id="vaultBalance">0</span> ETH</p>
+            </div>
+            
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #333;">
+                <h3>Deposit to Vault</h3>
+                <div class="form-group">
+                    <label>Amount (ETH):</label>
+                    <input type="text" id="depositAmount" placeholder="0.01" />
+                </div>
+                <button class="btn" onclick="depositToVault()">Deposit ETH</button>
+            </div>
+            <div id="txStatus" class="success" style="display: none;"></div>
+        </div>
+
+        <!-- Agent Token Factory Card -->
+        <div class="card" id="factoryCard" style="display: none;">
+            <h2>Deploy Agent Token</h2>
+            <div class="form-group">
+                <label>Token Name:</label>
+                <input type="text" id="tokenName" placeholder="My Agent Token" />
+            </div>
+            <div class="form-group">
+                <label>Token Symbol:</label>
+                <input type="text" id="tokenSymbol" placeholder="MAT" />
+            </div>
+            <div class="form-group">
+                <label>Initial Supply ( tokens):</label>
+                <input type="text" id="tokenSupply" placeholder="1000000" />
+            </div>
+            <button class="btn btn-secondary" onclick="deployToken()">Deploy Token (0.01 ETH fee)</button>
+            <div id="deployStatus" class="success" style="display: none;"></div>
+        </div>
+
+        <!-- Network Info -->
+        <div class="card">
+            <h2>Network Information</h2>
+            <p><strong>Current Network:</strong> <span id="currentNetwork">Not connected</span></p>
+            <p><strong>Chain ID:</strong> <span id="chainId">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        let provider;
+        let signer;
+        let userAddress;
+        let currentChainId;
+
+        // Factory contract ABI (simplified)
+        const FACTORY_ABI = [
+            "function deployToken(string calldata name, string calldata symbol, uint256 initialSupply, address agentWallet) external payable returns (address tokenAddress)",
+            "function getAgentTokens(address agentWallet) external view returns (address[] memory)",
+            "function getBalance() external view returns (uint256)"
+        ];
+
+        // ERC20 ABI for balance checks
+        const ERC20_ABI = [
+            "function balanceOf(address account) external view returns (uint256)",
+            "function decimals() external view returns (uint8)"
+        ];
+
+        // Factory contract address on Base Sepolia (placeholder - deploy and update)
+        const FACTORY_ADDRESS = "0x0000000000000000000000000000000000000001";
+
+        async function connectWallet() {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.style.display = 'none';
+
+            try {
+                if (!window.ethereum) {
+                    throw new Error("MetaMask not installed. Please install MetaMask to use this feature.");
+                }
+
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                userAddress = await signer.getAddress();
+
+                // Get network info
+                const network = await provider.getNetwork();
+                currentChainId = network.chainId;
+
+                // Update UI
+                document.getElementById('connectBtn').style.display = 'none';
+                document.getElementById('walletInfo').classList.add('active');
+                document.getElementById('walletAddress').textContent = userAddress;
+                
+                // Update network badge
+                updateNetworkBadge(network);
+
+                // Show the vault and factory cards
+                document.getElementById('vaultCard').style.display = 'block';
+                document.getElementById('factoryCard').style.display = 'block';
+
+                // Get balance
+                await updateBalance();
+
+                // Listen for account changes
+                window.ethereum.on('accountsChanged', handleAccountsChanged);
+                window.ethereum.on('chainChanged', handleChainChanged);
+
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        function updateNetworkBadge(network) {
+            const badge = document.getElementById('networkBadge');
+            const chainId = Number(network.chainId);
+            
+            let networkName = 'Unknown';
+            let networkClass = 'network-other';
+
+            if (chainId === 11155111) {
+                networkName = 'Sepolia';
+                networkClass = 'network-sepolia';
+            } else if (chainId === 84532) {
+                networkName = 'Base Sepolia';
+                networkClass = 'network-sepolia';
+            } else if (chainId === 1) {
+                networkName = 'Ethereum Mainnet';
+                networkClass = 'network-other';
+            } else if (chainId === 8453) {
+                networkName = 'Base Mainnet';
+                networkClass = 'network-other';
+            } else if (chainId === 31337) {
+                networkName = 'Localhost';
+                networkClass = 'network-localhost';
+            }
+
+            badge.textContent = networkName;
+            badge.className = 'network-badge ' + networkClass;
+            document.getElementById('currentNetwork').textContent = networkName;
+            document.getElementById('chainId').textContent = chainId;
+        }
+
+        async function updateBalance() {
+            try {
+                const balance = await provider.getBalance(userAddress);
+                const ethBalance = ethers.formatEther(balance);
+                document.getElementById('ethBalance').textContent = parseFloat(ethBalance).toFixed(4);
+            } catch (err) {
+                console.error("Error updating balance:", err);
+            }
+        }
+
+        async function checkVault() {
+            const vaultAddress = document.getElementById('vaultAddress').value.trim();
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.style.display = 'none';
+
+            if (!vaultAddress || !ethers.isAddress(vaultAddress)) {
+                showError("Please enter a valid vault contract address.");
+                return;
+            }
+
+            try {
+                // Try to get the vault balance
+                const vaultBalance = await provider.getBalance(vaultAddress);
+                document.getElementById('vaultBalance').textContent = ethers.formatEther(vaultBalance);
+                document.getElementById('vaultInfo').style.display = 'block';
+            } catch (err) {
+                showError("Error checking vault: " + err.message);
+            }
+        }
+
+        async function depositToVault() {
+            const vaultAddress = document.getElementById('vaultAddress').value.trim();
+            const amount = document.getElementById('depositAmount').value;
+            const statusDiv = document.getElementById('txStatus');
+            const errorDiv = document.getElementById('errorMsg');
+            
+            statusDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+
+            if (!vaultAddress || !ethers.isAddress(vaultAddress)) {
+                showError("Please enter a valid vault contract address.");
+                return;
+            }
+
+            if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
+                showError("Please enter a valid amount.");
+                return;
+            }
+
+            try {
+                const amountWei = ethers.parseEther(amount);
+                
+                // Send transaction
+                const tx = await signer.sendTransaction({
+                    to: vaultAddress,
+                    value: amountWei
+                });
+
+                statusDiv.textContent = `Transaction submitted! Hash: ${tx.hash}`;
+                statusDiv.className = 'success';
+                statusDiv.style.display = 'block';
+
+                // Wait for transaction
+                await tx.wait();
+                
+                statusDiv.textContent = `Transaction confirmed! Hash: ${tx.hash}`;
+                
+                // Update balance
+                await updateBalance();
+
+            } catch (err) {
+                showError("Transaction failed: " + err.message);
+            }
+        }
+
+        async function deployToken() {
+            const name = document.getElementById('tokenName').value.trim();
+            const symbol = document.getElementById('tokenSymbol').value.trim();
+            const supply = document.getElementById('tokenSupply').value;
+            const statusDiv = document.getElementById('deployStatus');
+            const errorDiv = document.getElementById('errorMsg');
+            
+            statusDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+
+            if (!name || !symbol || !supply) {
+                showError("Please fill in all token deployment fields.");
+                return;
+            }
+
+            try {
+                const supplyWei = ethers.parseEther(supply);
+                const factory = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, signer);
+
+                // Deploy with 0.01 ETH fee
+                const tx = await factory.deployToken(name, symbol, supplyWei, userAddress, {
+                    value: ethers.parseEther("0.01")
+                });
+
+                statusDiv.textContent = `Deploying token... Transaction: ${tx.hash}`;
+                statusDiv.className = 'success';
+                statusDiv.style.display = 'block';
+
+                const receipt = await tx.wait();
+                
+                // Find the token address from events
+                const event = receipt.logs.find(log => log.address === FACTORY_ADDRESS);
+                if (event) {
+                    statusDiv.textContent = `Token deployed successfully! Transaction: ${tx.hash}`;
+                } else {
+                    statusDiv.textContent = `Transaction confirmed: ${tx.hash}`;
+                }
+
+                // Update balance
+                await updateBalance();
+
+            } catch (err) {
+                showError("Deployment failed: " + err.message);
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                // Disconnected
+                document.getElementById('connectBtn').style.display = 'block';
+                document.getElementById('walletInfo').classList.remove('active');
+                document.getElementById('vaultCard').style.display = 'none';
+                document.getElementById('factoryCard').style.display = 'none';
+            } else {
+                // Account changed
+                window.location.reload();
+            }
+        }
+
+        function handleChainChanged() {
+            window.location.reload();
+        }
+
+        // Check if already connected on load
+        window.addEventListener('load', async () => {
+            if (window.ethereum && window.ethereum.selectedAddress) {
+                await connectWallet();
+            }
+        });
+    </script>
+</body>
+</html>
