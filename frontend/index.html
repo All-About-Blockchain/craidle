@@ -850,11 +850,14 @@
             network: null
         };
 
+        // Vault contract address (update for production)
+        const VAULT_ADDRESS = "0x0000000000000000000000000000000000000000";
+
         const NETWORKS = {
-            84532: { name: 'Base Sepolia', badge: 'network-base-sepolia' },
-            8453: { name: 'Base', badge: 'network-base' },
-            31337: { name: 'Localhost', badge: 'network-localhost' },
-            11155111: { name: 'Sepolia', badge: 'network-sepolia' }
+            84532: { name: 'Base Sepolia', badge: 'network-base-sepolia', vault: "0x0000000000000000000000000000000000000000" },
+            8453: { name: 'Base', badge: 'network-base', vault: "0x0000000000000000000000000000000000000000" },
+            31337: { name: 'Localhost', badge: 'network-localhost', vault: "0x0000000000000000000000000000000000000000" },
+            11155111: { name: 'Sepolia', badge: 'network-sepolia', vault: "0x0000000000000000000000000000000000000000" }
         };
 
         function generateStars() {
@@ -931,20 +934,42 @@
                 return;
             }
 
-            showNotification(`Depositing ${amount} ETH...`, 'info');
-            
-            setTimeout(() => {
+            const amountWei = ethers.parseEther(amount);
+            const network = walletState.network;
+            const vaultAddress = NETWORKS[network]?.vault;
+
+            if (!vaultAddress || vaultAddress === "0x0000000000000000000000000000000000000000") {
+                showNotification('Vault not deployed on this network', 'error');
+                return;
+            }
+
+            try {
+                showNotification('Please sign the transaction in your wallet...', 'info');
+
+                // Send ETH to vault
+                const tx = await walletState.signer.sendTransaction({
+                    to: vaultAddress,
+                    value: amountWei
+                });
+
+                showNotification('Transaction submitted. Waiting for confirmation...', 'info');
+
+                const receipt = await tx.wait();
+
                 gameState.deposited += parseFloat(amount);
                 gameState.progress = Math.min((gameState.deposited / gameState.capacity) * 100, 100);
                 updateGameUI();
-                
+
                 if (gameState.progress >= 100 && gameState.phase === 'egg') {
                     document.getElementById('hatchBtn').disabled = false;
                     showNotification('Egg ready to hatch!', 'success');
                 }
-                
-                showNotification(`Successfully deposited ${amount} ETH!`, 'success');
-            }, 1000);
+
+                showNotification(`Successfully deposited ${amount} ETH! (tx: ${tx.hash.slice(0, 10)}...)`, 'success');
+            } catch (error) {
+                console.error('Deposit error:', error);
+                showNotification('Deposit failed: ' + (error.reason || error.message), 'error');
+            }
         }
 
         function forceHatch() {
