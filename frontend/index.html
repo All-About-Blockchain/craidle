@@ -17,6 +17,18 @@
             --text-primary: #f0f4f8;
             --text-secondary: #94a3b8;
             --grid-color: rgba(234, 179, 8, 0.15);
+            --card-bg: rgba(0, 0, 0, 0.3);
+            --border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --bg-panel: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --grid-color: rgba(234, 179, 8, 0.3);
+            --card-bg: rgba(0, 0, 0, 0.05);
+            --border-color: rgba(0, 0, 0, 0.1);
         }
 
         * {
@@ -684,13 +696,251 @@
         .network-base-sepolia { background: #0052ff; }
         .network-base { background: #0052ff; }
         .network-localhost { background: #059669; }
+
+        /* Header */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .network-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .network-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse-dot 2s infinite;
+        }
+
+        .network-dot.connected {
+            background: #22c55e;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: var(--card-bg);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-switch:hover {
+            transform: scale(1.1);
+            background: rgba(234, 179, 8, 0.2);
+        }
+
+        .theme-icon-light { display: none; }
+        [data-theme="light"] .theme-icon-dark { display: none; }
+        [data-theme="light"] .theme-icon-light { display: inline; }
+
+        /* Left-to-right flow reordering */
+        .app-container {
+            margin-top: 70px;
+        }
+
+        [data-theme="light"] body {
+            background: var(--bg-dark);
+        }
+
+        [data-theme="light"] .panel {
+            background: linear-gradient(145deg, var(--bg-panel) 0%, #f1f5f9 100%);
+            border-color: rgba(234, 179, 8, 0.3);
+        }
+
+        [data-theme="light"] .stat-card,
+        [data-theme="light"] .wallet-section {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="light"] .form-input {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        [data-theme="light"] .wallet-address {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Transaction History Styles */
+        .tx-history-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .tx-history-item.success {
+            border-left-color: #22c55e;
+        }
+
+        .tx-history-item.failed {
+            border-left-color: #ef4444;
+        }
+
+        .tx-history-item.pending {
+            border-left-color: #f59e0b;
+        }
+
+        .tx-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tx-hash {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin: 4px 0;
+            word-break: break-all;
+        }
+
+        .tx-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .tx-link:hover {
+            color: var(--accent-gold);
+        }
+
+        .tx-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .tx-time {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+
+        .tx-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tx-status.success { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .tx-status.failed { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .tx-status.pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
     </style>
 </head>
 <body>
     <div class="stars" id="stars"></div>
 
+    <!-- Header with Network Indicator & Theme Switch -->
+    <header class="app-header">
+        <div class="header-left">
+            <span class="network-indicator" id="networkIndicator">
+                <span class="network-dot"></span>
+                <span class="network-name" id="networkName">Not Connected</span>
+            </span>
+        </div>
+        <div class="header-right">
+            <button class="theme-switch" id="themeSwitch" onclick="toggleTheme()" title="Toggle theme">
+                <span class="theme-icon-dark">🌙</span>
+                <span class="theme-icon-light">☀️</span>
+            </button>
+        </div>
+    </header>
+
     <div class="app-container">
-        <!-- Left Panel - Vault Stats -->
+        <!-- Left Panel - Wallet (step 1: connect wallet) -->
+        <div class="panel wallet-panel">
+            <div class="panel-title">👛 Wallet</div>
+            
+            <div class="wallet-section">
+                <div class="wallet-connect" id="walletConnect">
+                    <button class="btn btn-primary" onclick="connectWallet()">
+                        Connect Wallet
+                    </button>
+                </div>
+                <div class="wallet-connect" id="walletInfo" style="display: none;">
+                    <div class="wallet-address" id="walletAddress"></div>
+                    <span class="network-badge network-base-sepolia" id="networkBadge">Base Sepolia</span>
+                    <div class="wallet-balance" id="walletBalance">0.00 ETH</div>
+                </div>
+            </div>
+
+            <div class="wallet-section">
+                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">Deposit to Vault</div>
+                <div class="deposit-form">
+                    <input type="number" step="0.001" min="0.001" class="form-input" id="depositAmount" placeholder="Amount (ETH)">
+                    <button class="btn btn-primary" onclick="depositToVault()" id="depositSubmitBtn">
+                        Deposit
+                    </button>
+                </div>
+            </div>
+
+            <div class="wallet-section">
+                <div class="stat-label">Your Agents</div>
+                <div id="agentCount" style="font-size: 1.2rem; color: var(--accent-gold); margin-top: 5px;">0</div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="wallet-section">
+                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">📜 Transaction History</div>
+                <div id="txHistory" style="max-height: 200px; overflow-y: auto;">
+                    <div style="color: var(--text-secondary); font-size: 0.8rem; text-align: center; padding: 20px 0;">
+                        No transactions yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel - Vault Stats (step 2: view vault) -->
         <div class="panel vault-panel">
             <div class="panel-title">💎 Vault</div>
             
@@ -715,7 +965,7 @@
             </div>
         </div>
 
-        <!-- Center - Game Area -->
+        <!-- Right Panel - Game Area (step 3: interact with egg) -->
         <div class="panel game-panel">
             <h1 class="game-title">CRADLE</h1>
             <p class="game-subtitle">AI Agent Incubation System</p>
@@ -791,39 +1041,6 @@
                 </button>
             </div>
         </div>
-
-        <!-- Right Panel - Wallet -->
-        <div class="panel wallet-panel">
-            <div class="panel-title">👛 Wallet</div>
-            
-            <div class="wallet-section">
-                <div class="wallet-connect" id="walletConnect">
-                    <button class="btn btn-primary" onclick="connectWallet()">
-                        Connect Wallet
-                    </button>
-                </div>
-                <div class="wallet-connect" id="walletInfo" style="display: none;">
-                    <div class="wallet-address" id="walletAddress"></div>
-                    <span class="network-badge network-base-sepolia" id="networkBadge">Base Sepolia</span>
-                    <div class="wallet-balance" id="walletBalance">0.00 ETH</div>
-                </div>
-            </div>
-
-            <div class="wallet-section">
-                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">Deposit to Vault</div>
-                <div class="deposit-form">
-                    <input type="number" step="0.001" min="0.001" class="form-input" id="depositAmount" placeholder="Amount (ETH)">
-                    <button class="btn btn-primary" onclick="depositToVault()" id="depositSubmitBtn">
-                        Deposit
-                    </button>
-                </div>
-            </div>
-
-            <div class="wallet-section">
-                <div class="stat-label">Your Agents</div>
-                <div id="agentCount" style="font-size: 1.2rem; color: var(--accent-gold); margin-top: 5px;">0</div>
-            </div>
-        </div>
     </div>
 
     <script>
@@ -850,6 +1067,97 @@
             network: null
         };
 
+        // Transaction history (stored in memory, can be extended to localStorage)
+        let transactionHistory = [];
+
+        // Get Etherscan/Blockscan URL based on network
+        function getExplorerUrl(chainId, hash, type = 'tx') {
+            const explorers = {
+                84532: 'https://sepolia.basescan.org',      // Base Sepolia
+                8453: 'https://basescan.org',               // Base Mainnet
+                11155111: 'https://sepolia.etherscan.io',   // Sepolia
+                1: 'https://etherscan.io',                  // Ethereum Mainnet
+                31337: null                                  // Localhost
+            };
+            const explorer = explorers[chainId];
+            if (!explorer) return null;
+            return `${explorer}/${type}/${hash}`;
+        }
+
+        // Format timestamp to relative time
+        function formatTimeAgo(timestamp) {
+            const seconds = Math.floor((Date.now() - timestamp) / 1000);
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return `${days}d ago`;
+        }
+
+        // Add transaction to history
+        function addTransaction(tx) {
+            const txData = {
+                id: Date.now(),
+                hash: tx.hash,
+                type: tx.type || 'deposit',
+                amount: tx.amount,
+                status: tx.status || 'pending',
+                timestamp: tx.timestamp || Date.now(),
+                chainId: walletState.network
+            };
+            transactionHistory.unshift(txData);
+            // Keep only last 20 transactions
+            if (transactionHistory.length > 20) transactionHistory.pop();
+            renderTransactionHistory();
+            return txData;
+        }
+
+        // Update transaction status
+        function updateTransactionStatus(hash, status) {
+            const tx = transactionHistory.find(t => t.hash === hash);
+            if (tx) {
+                tx.status = status;
+                renderTransactionHistory();
+            }
+        }
+
+        // Render transaction history UI
+        function renderTransactionHistory() {
+            const container = document.getElementById('txHistory');
+            if (!container) return;
+
+            if (transactionHistory.length === 0) {
+                container.innerHTML = `
+                    <div style="color: var(--text-secondary); font-size: 0.8rem; text-align: center; padding: 20px 0;">
+                        No transactions yet
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = transactionHistory.map(tx => {
+                const explorerUrl = getExplorerUrl(tx.chainId, tx.hash);
+                const statusClass = tx.status === 'confirmed' ? 'success' : (tx.status === 'failed' ? 'failed' : 'pending');
+                const statusText = tx.status === 'confirmed' ? 'Confirmed' : (tx.status === 'failed' ? 'Failed' : 'Pending');
+                const typeIcon = tx.type === 'deposit' ? '💰' : (tx.type === 'withdraw' ? '⬇️' : '📤');
+
+                return `
+                    <div class="tx-history-item ${statusClass}">
+                        <div class="tx-type">${typeIcon} ${tx.type || 'Transaction'}</div>
+                        <div class="tx-amount">${tx.amount} ETH</div>
+                        <div class="tx-hash">${tx.hash.slice(0, 10)}...${tx.hash.slice(-8)}</div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                            ${explorerUrl ? `<a href="${explorerUrl}" target="_blank" class="tx-link">🔗 View on Explorer ↗</a>` : ''}
+                            <span class="tx-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="tx-time">${formatTimeAgo(tx.timestamp)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         // Vault contract address (update for production)
         const VAULT_ADDRESS = "0x0000000000000000000000000000000000000000";
 
@@ -862,6 +1170,12 @@
 
         function generateStars() {
             const starsContainer = document.getElementById('stars');
+            // Only generate stars in dark mode
+            if (document.body.getAttribute('data-theme') === 'light') {
+                starsContainer.style.display = 'none';
+                return;
+            }
+            starsContainer.style.display = 'block';
             for (let i = 0; i < 100; i++) {
                 const star = document.createElement('div');
                 star.className = 'star';
@@ -871,6 +1185,38 @@
                 star.style.height = star.style.width;
                 star.style.animationDelay = Math.random() * 3 + 's';
                 starsContainer.appendChild(star);
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light');
+            localStorage.setItem('craidle-theme', newTheme);
+            generateStars();
+            showNotification(newTheme === 'light' ? '☀️ Light theme enabled' : '🌙 Dark theme enabled', 'info');
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('craidle-theme');
+            if (savedTheme === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+            }
+            generateStars();
+        }
+
+        function updateNetworkIndicator() {
+            const indicator = document.getElementById('networkIndicator');
+            const nameSpan = document.getElementById('networkName');
+            const dot = indicator.querySelector('.network-dot');
+            
+            if (walletState.connected) {
+                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown' };
+                nameSpan.textContent = netInfo.name;
+                dot.classList.add('connected');
+            } else {
+                nameSpan.textContent = 'Not Connected';
+                dot.classList.remove('connected');
             }
         }
 
@@ -893,7 +1239,8 @@
 
                 walletState.connected = true;
                 updateWalletUI();
-                showNotification('Wallet connected!', 'success');
+                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown Network' };
+                showNotification(`✅ Wallet connected!\n👤 ${walletState.address.slice(0, 6)}...${walletState.address.slice(-4)}\n🌐 ${netInfo.name}`, 'success');
             } catch (error) {
                 console.error('Wallet connection error:', error);
                 showNotification('Failed to connect wallet', 'error');
@@ -916,9 +1263,12 @@
                 const netInfo = NETWORKS[walletState.network] || { name: 'Unknown', badge: 'network-other' };
                 badgeSpan.textContent = netInfo.name;
                 badgeSpan.className = 'network-badge ' + netInfo.badge;
+                
+                updateNetworkIndicator();
             } else {
                 connectDiv.style.display = 'flex';
                 infoDiv.style.display = 'none';
+                updateNetworkIndicator();
             }
         }
 
@@ -944,7 +1294,7 @@
             }
 
             try {
-                showNotification('Please sign the transaction in your wallet...', 'info');
+                showNotification('📝 Please sign the transaction in your wallet...', 'info');
 
                 // Send ETH to vault
                 const tx = await walletState.signer.sendTransaction({
@@ -952,23 +1302,51 @@
                     value: amountWei
                 });
 
-                showNotification('Transaction submitted. Waiting for confirmation...', 'info');
+                // Add to transaction history
+                const txData = addTransaction({
+                    hash: tx.hash,
+                    type: 'deposit',
+                    amount: amount,
+                    status: 'pending',
+                    timestamp: Date.now()
+                });
+
+                const explorerUrl = getExplorerUrl(walletState.network, tx.hash);
+                const shortHash = tx.hash.slice(0, 10) + '...';
+
+                showNotification(`⏳ Transaction submitted! Hash: ${shortHash}\nWaiting for confirmation...`, 'info');
 
                 const receipt = await tx.wait();
+
+                // Update transaction status
+                updateTransactionStatus(tx.hash, 'confirmed');
 
                 gameState.deposited += parseFloat(amount);
                 gameState.progress = Math.min((gameState.deposited / gameState.capacity) * 100, 100);
                 updateGameUI();
 
+                // Update wallet balance
+                const newBalance = await walletState.provider.getBalance(walletState.address);
+                walletState.balance = Number(ethers.formatEther(newBalance));
+                updateWalletUI();
+
                 if (gameState.progress >= 100 && gameState.phase === 'egg') {
                     document.getElementById('hatchBtn').disabled = false;
-                    showNotification('Egg ready to hatch!', 'success');
+                    showNotification('🥚 Egg ready to hatch!', 'success');
                 }
 
-                showNotification(`Successfully deposited ${amount} ETH! (tx: ${tx.hash.slice(0, 10)}...)`, 'success');
+                // Success message with explorer link
+                const linkText = explorerUrl ? `\n🔗 <a href="${explorerUrl}" target="_blank" style="color: #22d3ee;">View on Explorer</a>` : '';
+                showNotification(`✅ Successfully deposited ${amount} ETH!${linkText}`, 'success');
             } catch (error) {
                 console.error('Deposit error:', error);
-                showNotification('Deposit failed: ' + (error.reason || error.message), 'error');
+                
+                // Update transaction as failed if we have a hash
+                if (error.hash) {
+                    updateTransactionStatus(error.hash, 'failed');
+                }
+                
+                showNotification('❌ Deposit failed: ' + (error.reason || error.message), 'error');
             }
         }
 
@@ -1030,7 +1408,7 @@
             setTimeout(() => notif.remove(), 3000);
         }
 
-        generateStars();
+        loadTheme();
         updateGameUI();
     </script>
 </body>
