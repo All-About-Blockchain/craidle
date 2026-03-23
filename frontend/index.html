@@ -45,19 +45,21 @@
         }
 
         /* Header */
-        .header { top: 16px; left: 16px; right: 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
-        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--accent-gold); }
-        .header-right { display: flex; align-items: center; gap: 12px; }
+        .header { top: 24px; left: 24px; right: 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--accent-gold); }
+        .header-right { display: flex; align-items: center; gap: 20px; }
         .eth-balance { font-weight: 700; color: var(--accent-gold); font-size: 1rem; }
         .network-badge { padding: 4px 10px; background: #5e7ce2; border-radius: 12px; font-size: 0.7rem; font-weight: 600; color: white; }
         .connect-btn { padding: 8px 16px; background: linear-gradient(135deg, var(--accent-gold), #ffb347); color: #1a1a2e; border: none; border-radius: 20px; font-family: 'Quicksand', sans-serif; font-weight: 700; cursor: pointer; }
         .theme-btn { width: 36px; height: 36px; background: var(--card-bg); border: none; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+        .disconnect-btn { padding: 8px 16px; background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: white; border: none; border-radius: 20px; font-family: 'Quicksand', sans-serif; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+        .disconnect-btn:hover { background: linear-gradient(135deg, #ff5252, #e04848); }
 
         /* Vault Panel */
-        .vault-panel { top: 76px; left: 16px; width: 200px; }
-        .panel-title { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
-        .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .vault-stat { background: var(--card-bg); border-radius: 12px; padding: 10px; text-align: center; }
+        .vault-panel { top: 108px; left: 24px; width: 220px; padding: 20px; }
+        .panel-title { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; }
+        .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .vault-stat { background: var(--card-bg); border-radius: 14px; padding: 14px; text-align: center; }
         .vault-stat-label { font-size: 0.65rem; color: var(--text-secondary); }
         .vault-stat-value { font-weight: 700; font-size: 1rem; margin-top: 2px; }
         .vault-stat-value.gold { color: var(--accent-gold); }
@@ -66,16 +68,17 @@
         .vault-stat-value.green { color: var(--accent-green); }
 
         /* Agents Panel */
-        .agents-panel { top: 76px; right: 16px; width: 220px; max-height: 280px; overflow-y: auto; }
-        .agent-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--card-bg); border-radius: 12px; margin-bottom: 6px; cursor: pointer; transition: transform 0.2s; }
+        .agents-panel { top: 108px; right: 24px; width: 240px; max-height: 300px; padding: 20px; overflow-y: auto; }
+        .agent-item { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--card-bg); border-radius: 14px; margin-bottom: 10px; cursor: pointer; transition: transform 0.2s; }
         .agent-item:hover { transform: scale(1.02); }
-        .agent-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
-        .agent-name { font-weight: 600; font-size: 0.9rem; }
-        .agent-status { font-size: 0.7rem; color: var(--accent-green); }
+        .agent-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .agent-name { font-weight: 600; font-size: 1rem; }
+        .agent-status { font-size: 0.75rem; color: var(--accent-green); }
+        .wallet-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color); }
 
         /* Central Area - Simple & Cute */
         .central-area {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%);
             text-align: center; z-index: 50;
         }
 
@@ -138,38 +141,38 @@
 
         /* Bottom Controls */
         .controls-panel { 
-            bottom: 20px; left: 50%; transform: translateX(-50%); 
-            display: flex; align-items: center; gap: 16px; padding: 12px 24px; 
+            bottom: 32px; left: 50%; transform: translateX(-50%); 
+            display: flex; align-items: center; gap: 24px; padding: 18px 32px; 
         }
-        .amount-group { display: flex; align-items: center; gap: 8px; }
+        .amount-group { display: flex; align-items: center; gap: 14px; }
         .amount-input {
-            width: 70px; padding: 8px 12px; background: var(--card-bg); border: 1px solid var(--border-color);
-            border-radius: 12px; color: var(--text-primary); font-family: 'Quicksand', sans-serif; font-weight: 600; text-align: center;
+            width: 80px; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 14px; color: var(--text-primary); font-family: 'Quicksand', sans-serif; font-weight: 600; text-align: center;
         }
         .amount-input:focus { outline: none; border-color: var(--accent-gold); }
         .max-btn {
-            padding: 8px 14px; background: transparent; border: 2px solid var(--accent-gold); border-radius: 12px;
+            padding: 10px 18px; background: transparent; border: 2px solid var(--accent-gold); border-radius: 14px;
             color: var(--accent-gold); font-family: 'Quicksand', sans-serif; font-weight: 700; cursor: pointer;
         }
         .max-btn:hover { background: var(--accent-gold); color: var(--bg-dark); }
         .incubate-btn {
-            padding: 12px 28px; background: linear-gradient(135deg, var(--accent-gold), #ffb347);
-            border: none; border-radius: 20px; color: var(--bg-dark); font-family: 'Quicksand', sans-serif;
-            font-weight: 700; font-size: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            padding: 14px 36px; background: linear-gradient(135deg, var(--accent-gold), #ffb347);
+            border: none; border-radius: 24px; color: var(--bg-dark); font-family: 'Quicksand', sans-serif;
+            font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
         }
         .incubate-btn:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(255, 217, 61, 0.4); }
         .incubate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
         /* Progress Panel */
-        .progress-panel { bottom: 90px; left: 50%; transform: translateX(-50%); width: 300px; display: none; }
+        .progress-panel { bottom: 120px; left: 50%; transform: translateX(-50%); width: 340px; padding: 20px; display: none; }
         .progress-panel.active { display: block; }
-        .progress-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; text-align: center; }
-        .progress-bar { height: 12px; background: var(--card-bg); border-radius: 6px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); border-radius: 6px; transition: width 0.3s; }
-        .progress-stats { display: flex; justify-content: space-around; margin-top: 10px; }
+        .progress-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; text-align: center; }
+        .progress-bar { height: 14px; background: var(--card-bg); border-radius: 8px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); border-radius: 8px; transition: width 0.3s; }
+        .progress-stats { display: flex; justify-content: space-around; margin-top: 14px; }
         .progress-stat { text-align: center; }
-        .progress-stat-value { font-weight: 700; font-size: 0.85rem; }
-        .progress-stat-label { font-size: 0.65rem; color: var(--text-secondary); }
+        .progress-stat-value { font-weight: 700; font-size: 0.95rem; }
+        .progress-stat-label { font-size: 0.7rem; color: var(--text-secondary); }
 
         /* Notification */
         .notif { 
@@ -192,6 +195,7 @@
         <div class="header-right">
             <span class="eth-balance" id="ethBalance">0.00 ETH</span>
             <span class="network-badge" id="networkBadge">Not Connected</span>
+            <button class="disconnect-btn" id="disconnectBtn" onclick="disconnectWallet()" style="display: none;">Disconnect</button>
             <button class="connect-btn" id="connectBtn" onclick="connectWallet()">Connect</button>
             <button class="theme-btn" onclick="toggleTheme()">🌙</button>
         </div>
@@ -224,6 +228,15 @@
     <div class="panel agents-panel">
         <div class="panel-title">Your Agents</div>
         <div id="agentsList"></div>
+        
+        <!-- Wallet Management -->
+        <div class="panel-title" style="margin-top: 16px;">Wallet</div>
+        <div id="walletInfo" style="display: none;">
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
+                <span id="walletAddressShort"></span>
+            </div>
+            <button class="disconnect-btn" onclick="disconnectWallet()" style="width: 100%;">Disconnect</button>
+        </div>
     </div>
 
     <!-- Central Egg -->
@@ -295,10 +308,32 @@
                 show('Wallet connected!', 'success');
             } catch (e) { show('Connection failed', 'error'); }
         }
+
+        function disconnectWallet() {
+            wallet.connected = false;
+            wallet.address = '';
+            wallet.balance = 0;
+            wallet.provider = null;
+            wallet.signer = null;
+            wallet.network = null;
+            updateWalletUI();
+            show('Wallet disconnected', 'info');
+        }
         function updateWalletUI() {
             document.getElementById('connectBtn').style.display = wallet.connected ? 'none' : 'inline-block';
+            document.getElementById('disconnectBtn').style.display = wallet.connected ? 'inline-block' : 'none';
             document.getElementById('ethBalance').textContent = wallet.connected ? wallet.balance.toFixed(4) + ' ETH' : '0.00 ETH';
             document.getElementById('networkBadge').textContent = wallet.connected ? (NETWORKS[wallet.network]?.badge || 'Unknown') : 'Not Connected';
+            
+            // Update wallet section in agents panel
+            const walletInfo = document.getElementById('walletInfo');
+            if (walletInfo) {
+                walletInfo.style.display = wallet.connected ? 'block' : 'none';
+                const addrShort = document.getElementById('walletAddressShort');
+                if (addrShort && wallet.address) {
+                    addrShort.textContent = wallet.address.slice(0, 6) + '...' + wallet.address.slice(-4);
+                }
+            }
         }
 
         function renderAgents() {
