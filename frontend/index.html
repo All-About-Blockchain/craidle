@@ -5,291 +5,209 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CrAIdle - AI Agent Incubation</title>
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.1/dist/ethers.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-dark: #0a0e17; --bg-panel: rgba(18, 26, 46, 0.85); --accent-gold: #eab308; --accent-cyan: #22d3ee; --accent-purple: #a855f7; --accent-green: #22c55e; --accent-red: #ef4444; --text-primary: #f0f4f8; --text-secondary: #94a3b8; --card-bg: rgba(0, 0, 0, 0.4); --border-color: rgba(234, 179, 8, 0.2); }
-        [data-theme="light"] { --bg-dark: #f0f4f8; --bg-panel: rgba(255, 255, 255, 0.9); --text-primary: #1e293b; --text-secondary: #64748b; --card-bg: rgba(0, 0, 0, 0.05); --border-color: rgba(234, 179, 8, 0.3); }
+        :root { 
+            --bg-dark: #1a1a2e; --bg-panel: rgba(30, 30, 60, 0.9); 
+            --accent-gold: #ffd93d; --accent-cyan: #6bcfff; --accent-purple: #c4a1ff; 
+            --accent-green: #98fb98; --accent-pink: #ffb6c1;
+            --text-primary: #ffffff; --text-secondary: #b8b8d1;
+            --card-bg: rgba(255, 255, 255, 0.08); --border-color: rgba(255, 255, 255, 0.1);
+        }
+        [data-theme="light"] { 
+            --bg-dark: #f0f4ff; --bg-panel: rgba(255, 255, 255, 0.95); 
+            --text-primary: #2d2d44; --text-secondary: #666680;
+            --card-bg: rgba(0, 0, 0, 0.03); --border-color: rgba(0, 0, 0, 0.08);
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Rajdhani', sans-serif; background: var(--bg-dark); min-height: 100vh; color: var(--text-primary); overflow: hidden; }
-
-        /* Game Board - Isometric Field */
-        .game-board {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(180deg, #0a0e17 0%, #1a1f35 100%);
-            overflow: hidden;
+        body { 
+            font-family: 'Quicksand', sans-serif; background: var(--bg-dark); 
+            min-height: 100vh; color: var(--text-primary); overflow: hidden; 
         }
-        
-        .isometric-field {
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%; left: -50%;
-            transform: perspective(500px) rotateX(60deg) rotateZ(-30deg);
-            background: 
-                linear-gradient(90deg, rgba(234, 179, 8, 0.1) 1px, transparent 1px),
-                linear-gradient(rgba(234, 179, 8, 0.1) 1px, transparent 1px);
-            background-size: 40px 40px;
-            animation: fieldPulse 4s ease-in-out infinite;
+
+        /* Simple Background */
+        .bg-gradient {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+            z-index: 0;
         }
-        @keyframes fieldPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+        [data-theme="light"] .bg-gradient { background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 50%, #f0f4ff 100%); }
 
-        /* Stars Background */
-        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 3s infinite; }
-        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-        /* Floating Glassmorphic Panels */
-        .glass-panel {
-            position: fixed;
+        /* Floating Panels */
+        .panel {
+            position: fixed; z-index: 100;
             background: var(--bg-panel);
-            backdrop-filter: blur(20px);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            z-index: 100;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
 
-        /* Header Panel */
-        .header-panel {
-            top: 20px; left: 20px; right: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 25px;
-        }
-        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; color: var(--accent-gold); text-shadow: 0 0 20px rgba(234, 179, 8, 0.5); }
-        .header-right { display: flex; align-items: center; gap: 20px; }
-        .wallet-info { display: flex; align-items: center; gap: 15px; }
-        .eth-balance { font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--accent-gold); font-size: 1.1rem; }
-        .network-badge { padding: 5px 12px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; background: #0052ff; color: white; }
-        .connect-btn { padding: 10px 20px; background: linear-gradient(135deg, var(--accent-gold), #d97706); color: #0a0e17; border: none; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: 700; cursor: pointer; }
-        .connect-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(234, 179, 8, 0.4); }
-        .theme-toggle { background: var(--card-bg); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 1.2rem; }
-        .theme-icon-light { display: none; }
-        [data-theme="light"] .theme-icon-dark { display: none; }
-        [data-theme="light"] .theme-icon-light { display: inline; }
+        /* Header */
+        .header { top: 16px; left: 16px; right: 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--accent-gold); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .eth-balance { font-weight: 700; color: var(--accent-gold); font-size: 1rem; }
+        .network-badge { padding: 4px 10px; background: #5e7ce2; border-radius: 12px; font-size: 0.7rem; font-weight: 600; color: white; }
+        .connect-btn { padding: 8px 16px; background: linear-gradient(135deg, var(--accent-gold), #ffb347); color: #1a1a2e; border: none; border-radius: 20px; font-family: 'Quicksand', sans-serif; font-weight: 700; cursor: pointer; }
+        .theme-btn { width: 36px; height: 36px; background: var(--card-bg); border: none; border-radius: 50%; cursor: pointer; font-size: 1rem; }
 
-        /* Vault Stats Panel */
-        .vault-panel {
-            top: 100px; left: 20px;
-            width: 280px;
-        }
-        .panel-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
-        .vault-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .vault-stat { text-align: center; padding: 10px; background: var(--card-bg); border-radius: 10px; }
-        .vault-stat-label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
-        .vault-stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent-gold); margin-top: 5px; }
+        /* Vault Panel */
+        .vault-panel { top: 76px; left: 16px; width: 200px; }
+        .panel-title { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .vault-stat { background: var(--card-bg); border-radius: 12px; padding: 10px; text-align: center; }
+        .vault-stat-label { font-size: 0.65rem; color: var(--text-secondary); }
+        .vault-stat-value { font-weight: 700; font-size: 1rem; margin-top: 2px; }
+        .vault-stat-value.gold { color: var(--accent-gold); }
         .vault-stat-value.cyan { color: var(--accent-cyan); }
         .vault-stat-value.purple { color: var(--accent-purple); }
         .vault-stat-value.green { color: var(--accent-green); }
 
-        /* Agents List Panel */
-        .agents-panel {
-            top: 100px; right: 20px;
-            width: 300px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        .agent-card { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card-bg); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.3s; border: 1px solid transparent; }
-        .agent-card:hover { border-color: var(--accent-purple); transform: translateX(-3px); }
-        .agent-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-        .agent-info { flex: 1; }
-        .agent-name { font-weight: 700; color: var(--accent-gold); font-size: 0.95rem; }
-        .agent-status { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; }
-        .agent-status.ready { color: var(--accent-green); }
-        .agent-status.incubating { color: var(--accent-cyan); }
+        /* Agents Panel */
+        .agents-panel { top: 76px; right: 16px; width: 220px; max-height: 280px; overflow-y: auto; }
+        .agent-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--card-bg); border-radius: 12px; margin-bottom: 6px; cursor: pointer; transition: transform 0.2s; }
+        .agent-item:hover { transform: scale(1.02); }
+        .agent-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .agent-name { font-weight: 600; font-size: 0.9rem; }
+        .agent-status { font-size: 0.7rem; color: var(--accent-green); }
 
-        /* Incubator Game Element */
-        .incubator-game-element {
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 300px; height: 350px;
-            z-index: 50;
+        /* Central Area - Simple & Cute */
+        .central-area {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center; z-index: 50;
         }
-        .incubator-base {
-            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 200px; height: 80px;
-            background: linear-gradient(180deg, #2a3a5a, #1a2540);
-            border-radius: 15px;
-            border: 2px solid rgba(234, 179, 8, 0.3);
-        }
-        .incubator-pod {
-            position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
-            width: 150px; height: 180px;
-            background: linear-gradient(180deg, rgba(34, 211, 238, 0.15), rgba(34, 211, 238, 0.05));
-            border: 2px solid rgba(34, 211, 238, 0.4);
-            border-radius: 75px 75px 40px 40px;
-            backdrop-filter: blur(5px);
-            animation: podGlow 2s ease-in-out infinite;
-        }
-        @keyframes podGlow { 0%, 100% { box-shadow: 0 0 30px rgba(34, 211, 238, 0.3); } 50% { box-shadow: 0 0 60px rgba(34, 211, 238, 0.5); } }
-        .incubator-rings {
-            position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
-            width: 120px; height: 120px;
-            border: 3px solid transparent; border-top-color: var(--accent-cyan);
-            border-radius: 50%;
-            animation: ringSpin 8s linear infinite;
-        }
-        .incubator-rings::before {
-            content: ''; position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px;
-            border: 3px solid transparent; border-bottom-color: var(--accent-purple);
-            border-radius: 50%;
-            animation: ringSpin 6s linear infinite reverse;
-        }
-        @keyframes ringSpin { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
 
-        /* Egg in Incubator */
-        .egg-game {
-            position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
-            width: 80px; height: 100px;
-            animation: eggRock 3s ease-in-out infinite;
-        }
-        .egg-body-game {
-            width: 100%; height: 100%;
-            background: linear-gradient(180deg, #fef3c7, #fde68a, #d97706);
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            box-shadow: 0 10px 30px rgba(234, 179, 8, 0.4);
-        }
-        @keyframes eggRock { 0%, 100% { transform: translateX(-50%) rotate(-2deg); } 50% { transform: translateX(-50%) rotate(2deg); } }
-
-        /* Agent Characters on Field */
-        .agent-character {
-            position: absolute;
-            width: 60px; height: 70px;
+        /* Cute Bubbly Egg */
+        .egg-container {
+            width: 120px; height: 140px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 60;
+            transition: transform 0.3s;
         }
-        .agent-character:hover { transform: scale(1.1); }
-        .character-body {
-            width: 40px; height: 50px;
-            background: linear-gradient(180deg, var(--accent-purple), #7c3aed);
-            border-radius: 50% 50% 40% 40%;
+        .egg-container:hover { transform: scale(1.05); }
+        .egg {
+            width: 100px; height: 120px;
+            background: linear-gradient(180deg, #fff9e6 0%, #ffe4a0 50%, #ffd700 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin: 0 auto;
+            box-shadow: 0 8px 24px rgba(255, 215, 0, 0.3), inset 0 -10px 20px rgba(255, 165, 0, 0.2);
+            position: relative; top: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .egg-face {
+            position: absolute; top: 35%; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 25px;
+        }
+        .eye { position: absolute; width: 12px; height: 14px; background: #333; border-radius: 50%; top: 0; }
+        .eye::after { content: ''; position: absolute; width: 5px; height: 5px; background: white; border-radius: 50%; top: 2px; left: 2px; }
+        .eye.left { left: 5px; }
+        .eye.right { right: 5px; }
+        .mouth {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 8px; background: #ff6b8a; border-radius: 0 0 50% 50%;
+        }
+
+        /* Cute Agent Character */
+        .agent-char {
+            width: 50px; height: 60px;
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .agent-char:hover { transform: scale(1.1); }
+        .agent-body {
+            width: 40px; height: 45px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            border-radius: 20px 20px 15px 15px;
             margin: 0 auto;
             position: relative;
         }
-        .character-eye {
-            position: absolute; top: 12px; width: 10px; height: 10px; background: white; border-radius: 50%;
+        .agent-eye {
+            position: absolute; top: 12px; width: 8px; height: 10px; background: white; border-radius: 50%;
         }
-        .character-eye::after {
-            content: ''; position: absolute; width: 6px; height: 6px; background: #1e1b4b; border-radius: 50%; top: 2px; left: 2px;
+        .agent-eye::after { content: ''; position: absolute; width: 4px; height: 4px; background: #333; border-radius: 50%; top: 2px; left: 2px; }
+        .agent-eye.left { left: 8px; }
+        .agent-eye.right { right: 8px; }
+        .agent-cheek {
+            position: absolute; top: 18px; width: 8px; height: 6px; background: var(--accent-pink); border-radius: 50%; opacity: 0.6;
         }
-        .character-eye.left { left: 8px; }
-        .character-eye.right { right: 8px; }
-        .character-antenna {
-            position: absolute; top: -15px; width: 3px; height: 20px; background: var(--accent-purple);
-        }
-        .character-antenna::after {
-            content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
-            width: 8px; height: 8px; background: var(--accent-cyan); border-radius: 50%;
-        }
-        .character-antenna.left { left: 15px; transform: rotate(-15deg); }
-        .character-antenna.right { right: 15px; transform: rotate(15deg); }
+        .agent-cheek.left { left: 2px; }
+        .agent-cheek.right { right: 2px; }
 
-        /* Incubation Controls Panel */
-        .incubate-panel {
-            bottom: 20px; left: 50%; transform: translateX(-50%);
-            display: flex; align-items: center; gap: 20px;
-            padding: 20px 30px;
+        /* Bottom Controls */
+        .controls-panel { 
+            bottom: 20px; left: 50%; transform: translateX(-50%); 
+            display: flex; align-items: center; gap: 16px; padding: 12px 24px; 
         }
-        .incubate-controls { display: flex; align-items: center; gap: 15px; }
-        .amount-slider {
-            -webkit-appearance: none; width: 150px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); outline: none;
-        }
-        .amount-slider::-webkit-slider-thumb {
-            -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gold); cursor: pointer;
-        }
+        .amount-group { display: flex; align-items: center; gap: 8px; }
         .amount-input {
-            width: 80px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;
-            color: var(--text-primary); font-family: 'Orbitron', sans-serif; font-weight: 700; text-align: center;
+            width: 70px; padding: 8px 12px; background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; color: var(--text-primary); font-family: 'Quicksand', sans-serif; font-weight: 600; text-align: center;
         }
-        .eth-label { color: var(--accent-gold); font-weight: 700; }
+        .amount-input:focus { outline: none; border-color: var(--accent-gold); }
         .max-btn {
-            padding: 10px 15px; background: transparent; border: 2px solid var(--accent-gold); border-radius: 8px;
-            color: var(--accent-gold); font-family: 'Orbitron', sans-serif; font-weight: 700; cursor: pointer;
+            padding: 8px 14px; background: transparent; border: 2px solid var(--accent-gold); border-radius: 12px;
+            color: var(--accent-gold); font-family: 'Quicksand', sans-serif; font-weight: 700; cursor: pointer;
         }
-        .max-btn:hover { background: var(--accent-gold); color: #0a0e17; }
+        .max-btn:hover { background: var(--accent-gold); color: var(--bg-dark); }
         .incubate-btn {
-            padding: 15px 40px; background: linear-gradient(135deg, var(--accent-gold), #d97706);
-            border: none; border-radius: 10px; color: #0a0e17; font-family: 'Orbitron', sans-serif;
-            font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+            padding: 12px 28px; background: linear-gradient(135deg, var(--accent-gold), #ffb347);
+            border: none; border-radius: 20px; color: var(--bg-dark); font-family: 'Quicksand', sans-serif;
+            font-weight: 700; font-size: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
         }
-        .incubate-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 25px rgba(234, 179, 8, 0.5); }
+        .incubate-btn:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(255, 217, 61, 0.4); }
+        .incubate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* AI Development Panel (shown during incubation) */
-        .ai-dev-panel {
-            bottom: 100px; left: 50%; transform: translateX(-50%);
-            width: 400px;
-            display: none;
-        }
-        .ai-dev-panel.active { display: block; }
-        .ai-progress-bar { margin-bottom: 12px; }
-        .ai-progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
-        .ai-progress-track { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        .ai-progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
-        
+        /* Progress Panel */
+        .progress-panel { bottom: 90px; left: 50%; transform: translateX(-50%); width: 300px; display: none; }
+        .progress-panel.active { display: block; }
+        .progress-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; text-align: center; }
+        .progress-bar { height: 12px; background: var(--card-bg); border-radius: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); border-radius: 6px; transition: width 0.3s; }
+        .progress-stats { display: flex; justify-content: space-around; margin-top: 10px; }
+        .progress-stat { text-align: center; }
+        .progress-stat-value { font-weight: 700; font-size: 0.85rem; }
+        .progress-stat-label { font-size: 0.65rem; color: var(--text-secondary); }
+
         /* Notification */
-        .notification { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); padding: 15px 25px; border-radius: 8px; font-weight: 600; z-index: 1000; animation: slideIn 0.3s; }
-        @keyframes slideIn { from { transform: translateX(-50%) translateY(-20px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
-        .notification.success { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
-        .notification.error { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
-        .notification.info { background: rgba(34, 211, 238, 0.2); border: 1px solid #22d3ee; color: #67e8f9; }
-
-        [data-theme="light"] .stars { display: none; }
+        .notif { 
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%); 
+            padding: 12px 24px; border-radius: 16px; font-weight: 600; z-index: 200;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .notif.success { background: rgba(152, 251, 152, 0.2); border: 1px solid var(--accent-green); color: var(--accent-green); }
+        .notif.error { background: rgba(255, 107, 138, 0.2); border: 1px solid #ff6b8a; color: #ff6b8a; }
+        .notif.info { background: rgba(107, 207, 255, 0.2); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
     </style>
 </head>
 <body>
-    <div class="stars" id="stars"></div>
-    
-    <!-- Game Board -->
-    <div class="game-board">
-        <div class="isometric-field"></div>
-        
-        <!-- Agent Characters on Field -->
-        <div id="agentCharacters"></div>
-
-        <!-- Incubator Game Element -->
-        <div class="incubator-game-element">
-            <div class="incubator-rings"></div>
-            <div class="incubator-pod"></div>
-            <div class="egg-game" id="incubatorEgg">
-                <div class="egg-body-game"></div>
-            </div>
-            <div class="incubator-base"></div>
-        </div>
-    </div>
+    <div class="bg-gradient"></div>
 
     <!-- Header Panel -->
-    <div class="glass-panel header-panel">
-        <div class="logo">CRADLE</div>
+    <div class="panel header">
+        <div class="logo">🧬 CRADLE</div>
         <div class="header-right">
-            <div class="wallet-info" id="walletInfo" style="display: none;">
-                <span class="eth-balance" id="ethBalance">0.00 ETH</span>
-                <span class="network-badge" id="networkBadge">Base Sepolia</span>
-                <span class="wallet-address" id="walletAddress" style="color: var(--accent-cyan); font-family: monospace;"></span>
-            </div>
-            <button class="connect-btn" id="connectBtn" onclick="connectWallet()">🔗 Connect Wallet</button>
-            <button class="theme-toggle" onclick="toggleTheme()">
-                <span class="theme-icon-dark">🌙</span>
-                <span class="theme-icon-light">☀️</span>
-            </button>
+            <span class="eth-balance" id="ethBalance">0.00 ETH</span>
+            <span class="network-badge" id="networkBadge">Not Connected</span>
+            <button class="connect-btn" id="connectBtn" onclick="connectWallet()">Connect</button>
+            <button class="theme-btn" onclick="toggleTheme()">🌙</button>
         </div>
     </div>
 
     <!-- Vault Stats Panel -->
-    <div class="glass-panel vault-panel">
-        <div class="panel-title">💎 Vault Statistics</div>
-        <div class="vault-stats-grid">
+    <div class="panel vault-panel">
+        <div class="panel-title">💎 Vault</div>
+        <div class="vault-grid">
             <div class="vault-stat">
                 <div class="vault-stat-label">Deposited</div>
-                <div class="vault-stat-value" id="vaultDeposited">0.00</div>
+                <div class="vault-stat-value gold" id="vaultDeposited">0.00</div>
             </div>
             <div class="vault-stat">
                 <div class="vault-stat-label">Yield</div>
-                <div class="vault-stat-value cyan" id="vaultYield">0.0000</div>
+                <div class="vault-stat-value cyan" id="vaultYield">0.00</div>
             </div>
             <div class="vault-stat">
                 <div class="vault-stat-label">Agents</div>
@@ -302,84 +220,152 @@
         </div>
     </div>
 
-    <!-- Agents List Panel -->
-    <div class="glass-panel agents-panel">
-        <div class="panel-title">🧬 Your Agents</div>
-        <div id="agentsList">
-            <p style="color: var(--text-secondary); text-align: center; padding: 20px;">No agents yet. Start incubating!</p>
+    <!-- Agents Panel -->
+    <div class="panel agents-panel">
+        <div class="panel-title">Your Agents</div>
+        <div id="agentsList"></div>
+    </div>
+
+    <!-- Central Egg -->
+    <div class="central-area">
+        <div class="egg-container" onclick="startIncubation()">
+            <div class="egg">
+                <div class="egg-face">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                    <div class="mouth"></div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- AI Development Panel (shows during incubation) -->
-    <div class="glass-panel ai-dev-panel" id="aiDevPanel">
-        <div class="panel-title">🤖 AI Development</div>
-        <div class="ai-progress-bar">
-            <div class="ai-progress-label"><span>Neural Growth</span><span id="neuralValue">0%</span></div>
-            <div class="ai-progress-track"><div class="ai-progress-fill" id="neuralFill" style="width: 0%; background: var(--accent-purple);"></div></div>
-        </div>
-        <div class="ai-progress-bar">
-            <div class="ai-progress-label"><span>Capabilities</span><span id="capValue">0%</span></div>
-            <div class="ai-progress-track"><div class="ai-progress-fill" id="capFill" style="width: 0%; background: var(--accent-cyan);"></div></div>
-        </div>
-        <div class="ai-progress-bar">
-            <div class="ai-progress-label"><span>Personality</span><span id="personaValue">0%</span></div>
-            <div class="ai-progress-track"><div class="ai-progress-fill" id="personaFill" style="width: 0%; background: var(--accent-green);"></div></div>
+    <!-- Agent Characters -->
+    <div id="agentChars"></div>
+
+    <!-- Progress Panel -->
+    <div class="panel progress-panel" id="progressPanel">
+        <div class="progress-title">🥚 Incubating...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+        <div class="progress-stats">
+            <div class="progress-stat"><div class="progress-stat-value" id="progNeural">0%</div><div class="progress-stat-label">Neural</div></div>
+            <div class="progress-stat"><div class="progress-stat-value" id="progCap">0%</div><div class="progress-stat-label">Skills</div></div>
+            <div class="progress-stat"><div class="progress-stat-value" id="progPersona">0%</div><div class="progress-stat-label">Persona</div></div>
         </div>
     </div>
 
-    <!-- Incubation Controls -->
-    <div class="glass-panel incubate-panel">
-        <div class="incubate-controls">
-            <span style="color: var(--text-secondary);">Stake:</span>
-            <input type="range" class="amount-slider" id="amountSlider" min="0.01" max="10" step="0.01" value="1" oninput="updateAmountFromSlider()">
-            <input type="number" class="amount-input" id="incubateAmount" value="1" step="0.01" min="0.01" oninput="updateSliderFromAmount()">
-            <span class="eth-label">ETH</span>
-            <button class="max-btn" onclick="setMaxAmount()">MAX</button>
+    <!-- Bottom Controls -->
+    <div class="panel controls-panel">
+        <div class="amount-group">
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">Stake</span>
+            <input type="number" class="amount-input" id="incubateAmount" value="1" min="0.01" step="0.01">
+            <span style="color: var(--accent-gold); font-weight: 700;">ETH</span>
+            <button class="max-btn" onclick="setMax()">MAX</button>
         </div>
-        <button class="incubate-btn" onclick="startIncubation()">🥚 Incubate Agent</button>
+        <button class="incubate-btn" id="incubateBtn" onclick="startIncubation()">🥚 Incubate</button>
     </div>
 
     <script>
-        // State
-        let walletState = { connected: false, address: null, balance: 0, provider: null, signer: null, network: null };
-        let appState = {
+        let wallet = { connected: false, address: '', balance: 0, provider: null, signer: null, network: null };
+        let state = {
             agents: [
-                { id: 1, name: 'Aegis', status: 'ready', staked: 2.5, neural: 85, capabilities: 72, personality: 90, x: 20, y: 30 },
-                { id: 2, name: 'Nova', status: 'ready', staked: 1.0, neural: 100, capabilities: 100, personality: 100, x: 70, y: 60 }
+                { id: 1, name: 'Spark', status: 'ready', staked: 2.5, neural: 85, skills: 72, persona: 90, x: 15, y: 25 },
+                { id: 2, name: 'Bubble', status: 'ready', staked: 1.0, neural: 100, skills: 100, persona: 100, x: 75, y: 35 }
             ],
-            vaultDeposited: 3.5, yieldEarned: 0.12, daysActive: 7, incubating: false
+            vault: { deposited: 3.5, yield: 0.12, days: 7 },
+            incubating: false
         };
-        const NETWORKS = { 84532: { name: 'Base Sepolia', badge: 'Base Sepolia' }, 8453: { name: 'Base', badge: 'Base' }, 31337: { name: 'Localhost', badge: 'Localhost' }, 11155111: { name: 'Sepolia', badge: 'Sepolia' } };
+        const NETWORKS = { 84532: { badge: 'Base Sepolia' }, 8453: { badge: 'Base' }, 31337: { badge: 'Localhost' }, 11155111: { badge: 'Sepolia' } };
 
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => { loadTheme(); generateStars(); renderAgents(); renderAgentCharacters(); updateVaultUI(); });
+        document.addEventListener('DOMContentLoaded', () => { initTheme(); renderAgents(); renderChars(); updateVault(); });
 
-        function loadTheme() { const saved = localStorage.getItem('craidle-theme'); if (saved === 'light') document.body.setAttribute('data-theme', 'light'); }
-        function toggleTheme() { const current = document.body.getAttribute('data-theme'); const newTheme = current === 'light' ? 'dark' : 'light'; document.body.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light'); localStorage.setItem('craidle-theme', newTheme); generateStars(); showNotification(newTheme === 'light' ? '☀️ Light theme' : '🌙 Dark theme', 'info'); }
-        function generateStars() { const container = document.getElementById('stars'); if (document.body.getAttribute('data-theme') === 'light') { container.style.display = 'none'; return; } container.style.display = 'block'; container.innerHTML = ''; for (let i = 0; i < 80; i++) { const star = document.createElement('div'); star.className = 'star'; star.style.left = Math.random() * 100 + '%'; star.style.top = Math.random() * 100 + '%'; star.style.width = Math.random() * 2 + 1 + 'px'; star.style.height = star.style.width; star.style.animationDelay = Math.random() * 3 + 's'; container.appendChild(star); } }
+        function initTheme() { if (localStorage.getItem('craidle-theme') === 'light') { document.body.setAttribute('data-theme', 'light'); document.querySelector('.theme-btn').textContent = '☀️'; } }
+        function toggleTheme() { const isLight = document.body.getAttribute('data-theme') === 'light'; document.body.setAttribute('data-theme', isLight ? '' : 'light'); document.querySelector('.theme-btn').textContent = isLight ? '🌙' : '☀️'; localStorage.setItem('craidle-theme', isLight ? 'dark' : 'light'); show(isLight ? '🌙 Dark mode' : '☀️ Light mode', 'info'); }
 
-        // Wallet
-        async function connectWallet() { try { if (!window.ethereum) { showNotification('Please install MetaMask!', 'error'); return; } walletState.provider = new ethers.BrowserProvider(window.ethereum); walletState.signer = await walletState.provider.getSigner(); walletState.address = await walletState.signer.getAddress(); const network = await walletState.provider.getNetwork(); walletState.network = Number(network.chainId); const balance = await walletState.provider.getBalance(walletState.address); walletState.balance = Number(ethers.formatEther(balance)); walletState.connected = true; updateWalletUI(); showNotification('✅ Wallet connected!', 'success'); } catch (error) { console.error(error); showNotification('Failed to connect wallet', 'error'); } }
-        function updateWalletUI() { const connectBtn = document.getElementById('connectBtn'); const walletInfo = document.getElementById('walletInfo'); if (walletState.connected) { connectBtn.style.display = 'none'; walletInfo.style.display = 'flex'; document.getElementById('ethBalance').textContent = walletState.balance.toFixed(4) + ' ETH'; document.getElementById('walletAddress').textContent = walletState.address.slice(0, 6) + '...' + walletState.address.slice(-4); const netInfo = NETWORKS[walletState.network] || { badge: 'Unknown' }; document.getElementById('networkBadge').textContent = netInfo.badge; } else { connectBtn.style.display = 'flex'; walletInfo.style.display = 'none'; } }
+        async function connectWallet() {
+            try {
+                if (!window.ethereum) { show('Please install MetaMask!', 'error'); return; }
+                wallet.provider = new ethers.BrowserProvider(window.ethereum);
+                wallet.signer = await wallet.provider.getSigner();
+                wallet.address = await wallet.signer.getAddress();
+                const net = await wallet.provider.getNetwork();
+                wallet.network = Number(net.chainId);
+                wallet.balance = Number(ethers.formatEther(await wallet.provider.getBalance(wallet.address)));
+                wallet.connected = true;
+                updateWalletUI();
+                show('Wallet connected!', 'success');
+            } catch (e) { show('Connection failed', 'error'); }
+        }
+        function updateWalletUI() {
+            document.getElementById('connectBtn').style.display = wallet.connected ? 'none' : 'inline-block';
+            document.getElementById('ethBalance').textContent = wallet.connected ? wallet.balance.toFixed(4) + ' ETH' : '0.00 ETH';
+            document.getElementById('networkBadge').textContent = wallet.connected ? (NETWORKS[wallet.network]?.badge || 'Unknown') : 'Not Connected';
+        }
 
-        // Agents
-        function renderAgents() { const list = document.getElementById('agentsList'); if (appState.agents.length === 0) { list.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">No agents yet. Start incubating!</p>'; return; } list.innerHTML = appState.agents.map(agent => '<div class="agent-card" onclick="selectAgent(' + agent.id + ')"><div class="agent-avatar">🧬</div><div class="agent-info"><div class="agent-name">' + agent.name + '</div><div class="agent-status ' + agent.status + '">' + agent.status + '</div></div></div>').join(''); }
-        function renderAgentCharacters() { const container = document.getElementById('agentCharacters'); container.innerHTML = appState.agents.filter(a => a.status === 'ready').map(agent => '<div class="agent-character" style="left: ' + agent.x + '%; top: ' + agent.y + '%;" onclick="selectAgent(' + agent.id + ')"><div class="character-antenna left"></div><div class="character-antenna right"></div><div class="character-body"><div class="character-eye left"></div><div class="character-eye right"></div></div></div>').join(''); }
-        function selectAgent(id) { const agent = appState.agents.find(a => a.id === id); if (agent) showNotification('👤 Selected ' + agent.name + ' - Staked: ' + agent.staked + ' ETH', 'info'); }
+        function renderAgents() {
+            const list = document.getElementById('agentsList');
+            if (state.agents.length === 0) { list.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">No agents yet</p>'; return; }
+            list.innerHTML = state.agents.map(a => '<div class="agent-item" onclick="selectAgent(' + a.id + ')"><div class="agent-avatar">🧬</div><div><div class="agent-name">' + a.name + '</div><div class="agent-status">' + a.status + '</div></div></div>').join('');
+        }
+        function renderChars() {
+            document.getElementById('agentChars').innerHTML = state.agents.filter(a => a.status === 'ready').map(a => '<div class="agent-char" style="left: ' + a.x + '%; top: ' + a.y + '%;" onclick="selectAgent(' + a.id + ')"><div class="agent-body"><div class="agent-eye left"></div><div class="agent-eye right"></div><div class="agent-cheek left"></div><div class="agent-cheek right"></div></div></div>').join('');
+        }
+        function selectAgent(id) { const a = state.agents.find(x => x.id === id); if (a) show('👤 ' + a.name + ' - ' + a.staked + ' ETH', 'info'); }
 
-        // Vault
-        function updateVaultUI() { document.getElementById('vaultDeposited').textContent = appState.vaultDeposited.toFixed(2); document.getElementById('vaultYield').textContent = appState.yieldEarned.toFixed(4); document.getElementById('vaultAgents').textContent = appState.agents.length; document.getElementById('vaultDays').textContent = appState.daysActive; }
+        function updateVault() {
+            document.getElementById('vaultDeposited').textContent = state.vault.deposited.toFixed(2);
+            document.getElementById('vaultYield').textContent = state.vault.yield.toFixed(4);
+            document.getElementById('vaultAgents').textContent = state.agents.length;
+            document.getElementById('vaultDays').textContent = state.vault.days;
+        }
 
-        // Incubation Controls
-        function updateAmountFromSlider() { document.getElementById('incubateAmount').value = document.getElementById('amountSlider').value; }
-        function updateSliderFromAmount() { document.getElementById('amountSlider').value = document.getElementById('incubateAmount').value; }
-        function setMaxAmount() { const max = walletState.connected ? walletState.balance : 10; document.getElementById('amountSlider').value = max; document.getElementById('incubateAmount').value = max.toFixed(4); }
+        function setMax() { document.getElementById('incubateAmount').value = wallet.connected ? wallet.balance.toFixed(4) : '10'; }
 
-        // Incubation
-        function startIncubation() { const amount = parseFloat(document.getElementById('incubateAmount').value) || 1; if (appState.incubating) { showNotification('Already incubating an agent!', 'error'); return; } appState.incubating = true; appState.vaultDeposited += amount; const newAgent = { id: Date.now(), name: 'Agent-' + Math.floor(Math.random() * 1000), status: 'incubating', staked: amount, neural: 0, capabilities: 0, personality: 0 }; appState.agents.push(newAgent); renderAgents(); updateVaultUI(); document.getElementById('aiDevPanel').classList.add('active'); showNotification('🥚 Started incubating with ' + amount + ' ETH!', 'success'); let progress = 0; const interval = setInterval(() => { progress += Math.random() * 3; if (progress >= 100) { progress = 100; clearInterval(interval); completeIncubation(newAgent.id); } document.getElementById('neuralValue').textContent = Math.floor(progress) + '%'; document.getElementById('neuralFill').style.width = progress + '%'; document.getElementById('capValue').textContent = Math.floor(progress * 0.8) + '%'; document.getElementById('capFill').style.width = (progress * 0.8) + '%'; document.getElementById('personaValue').textContent = Math.floor(progress * 0.6) + '%'; document.getElementById('personaFill').style.width = (progress * 0.6) + '%'; }, 300); }
-        function completeIncubation(agentId) { const agent = appState.agents.find(a => a.id === agentId); if (!agent) return; agent.status = 'ready'; agent.neural = 100; agent.capabilities = 100; agent.personality = 100; agent.x = 20 + Math.random() * 60; agent.y = 20 + Math.random() * 60; appState.incubating = false; renderAgents(); renderAgentCharacters(); showNotification('🎉 ' + agent.name + ' has hatched!', 'success'); }
+        function startIncubation() {
+            const amount = parseFloat(document.getElementById('incubateAmount').value) || 1;
+            if (state.incubating) { show('Already incubating!', 'error'); return; }
+            state.incubating = true;
+            state.vault.deposited += amount;
+            const newAgent = { id: Date.now(), name: ['Pixie', 'Sprout', 'Pip', 'Dot', 'Jelly'][Math.floor(Math.random() * 5)], status: 'incubating', staked: amount, neural: 0, skills: 0, persona: 0 };
+            state.agents.push(newAgent);
+            renderAgents(); updateVault();
+            document.getElementById('progressPanel').classList.add('active');
+            document.getElementById('incubateBtn').disabled = true;
+            show('Incubating with ' + amount + ' ETH!', 'success');
+            
+            let prog = 0;
+            const interval = setInterval(() => {
+                prog += Math.random() * 4;
+                if (prog >= 100) { prog = 100; clearInterval(interval); finishIncubation(newAgent.id); }
+                document.getElementById('progressFill').style.width = prog + '%';
+                document.getElementById('progNeural').textContent = Math.floor(prog) + '%';
+                document.getElementById('progCap').textContent = Math.floor(prog * 0.8) + '%';
+                document.getElementById('progPersona').textContent = Math.floor(prog * 0.6) + '%';
+            }, 200);
+        }
 
-        function showNotification(message, type) { const existing = document.querySelector('.notification'); if (existing) existing.remove(); const notif = document.createElement('div'); notif.className = 'notification ' + type; notif.textContent = message; document.body.appendChild(notif); setTimeout(() => notif.remove(), 3000); }
+        function finishIncubation(id) {
+            const a = state.agents.find(x => x.id === id);
+            if (!a) return;
+            a.status = 'ready';
+            a.neural = a.skills = a.persona = 100;
+            a.x = 10 + Math.random() * 70;
+            a.y = 20 + Math.random() * 50;
+            state.incubating = false;
+            renderAgents(); renderChars();
+            document.getElementById('progressPanel').classList.remove('active');
+            document.getElementById('incubateBtn').disabled = false;
+            show('🎉 ' + a.name + ' hatched!', 'success');
+        }
+
+        function show(msg, type) {
+            const existing = document.querySelector('.notif');
+            if (existing) existing.remove();
+            const n = document.createElement('div');
+            n.className = 'notif ' + type;
+            n.textContent = msg;
+            document.body.appendChild(n);
+            setTimeout(() => n.remove(), 2500);
+        }
     </script>
 </body>
 </html>
