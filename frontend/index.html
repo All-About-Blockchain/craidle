@@ -7,1409 +7,268 @@
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.1/dist/ethers.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-dark: #0a0e17;
-            --bg-panel: #121a2e;
-            --accent-gold: #eab308;
-            --accent-cyan: #22d3ee;
-            --accent-purple: #a855f7;
-            --accent-green: #22c55e;
-            --text-primary: #f0f4f8;
-            --text-secondary: #94a3b8;
-            --grid-color: rgba(234, 179, 8, 0.15);
-            --card-bg: rgba(0, 0, 0, 0.3);
-            --border-color: rgba(255, 255, 255, 0.05);
-        }
-
-        [data-theme="light"] {
-            --bg-dark: #f8fafc;
-            --bg-panel: #ffffff;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --grid-color: rgba(234, 179, 8, 0.3);
-            --card-bg: rgba(0, 0, 0, 0.05);
-            --border-color: rgba(0, 0, 0, 0.1);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Rajdhani', sans-serif;
-            background: var(--bg-dark);
-            min-height: 100vh;
-            color: var(--text-primary);
-            overflow-x: hidden;
-        }
-
-        .stars {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle 3s infinite;
-        }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
-        }
-
-        .app-container {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: 320px 1fr 300px;
-            gap: 20px;
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 20px;
-            min-height: 100vh;
-        }
-
-        @media (max-width: 1200px) {
-            .app-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .panel {
-            background: linear-gradient(145deg, var(--bg-panel) 0%, #0d1424 100%);
-            border: 1px solid rgba(234, 179, 8, 0.2);
-            border-radius: 16px;
-            padding: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .panel-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--accent-gold);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(234, 179, 8, 0.2);
-        }
-
-        .vault-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .stat-card {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
-            padding: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .stat-value {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-gold);
-            margin-top: 5px;
-        }
-
-        .stat-value.cyan { color: var(--accent-cyan); }
-        .stat-value.purple { color: var(--accent-purple); }
-        .stat-value.green { color: var(--accent-green); }
-
-        .game-panel {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 30px;
-        }
-
-        .game-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 2rem;
-            font-weight: 900;
-            background: linear-gradient(135deg, var(--accent-gold) 0%, #fcd34d 50%, var(--accent-gold) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 40px rgba(234, 179, 8, 0.5);
-            margin-bottom: 10px;
-        }
-
-        .game-subtitle {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            margin-bottom: 30px;
-        }
-
-        .isometric-scene {
-            position: relative;
-            width: 100%;
-            max-width: 500px;
-            aspect-ratio: 1;
-            margin: 20px 0;
-        }
-
-        .isometric-floor {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            transform: perspective(500px) rotateX(60deg) rotateZ(-45deg);
-            background: 
-                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
-                linear-gradient(var(--grid-color) 1px, transparent 1px);
-            background-size: 30px 30px;
-            border-radius: 20px;
-            animation: floorPulse 4s ease-in-out infinite;
-        }
-
-        @keyframes floorPulse {
-            0%, 100% { box-shadow: 0 0 30px rgba(234, 179, 8, 0.1); }
-            50% { box-shadow: 0 0 60px rgba(234, 179, 8, 0.2); }
-        }
-
-        .incubator {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 200px;
-            height: 240px;
-        }
-
-        .incubator-base {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 160px;
-            height: 60px;
-            background: linear-gradient(180deg, #2a3a5a 0%, #1a2540 100%);
-            border-radius: 10px;
-            border: 2px solid rgba(234, 179, 8, 0.3);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-
-        .incubator-pod {
-            position: absolute;
-            bottom: 50px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 120px;
-            height: 140px;
-            background: linear-gradient(180deg, rgba(34, 211, 238, 0.1) 0%, rgba(34, 211, 238, 0.05) 100%);
-            border: 2px solid rgba(34, 211, 238, 0.3);
-            border-radius: 60px 60px 30px 30px;
-            backdrop-filter: blur(5px);
-            animation: podGlow 2s ease-in-out infinite;
-        }
-
-        @keyframes podGlow {
-            0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
-            50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.4); }
-        }
-
-        .incubator-rings {
-            position: absolute;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 100px;
-            border: 3px solid transparent;
-            border-top-color: var(--accent-cyan);
-            border-radius: 50%;
-            animation: ringSpin 8s linear infinite;
-        }
-
-        .incubator-rings::before {
-            content: '';
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            bottom: 10px;
-            border: 3px solid transparent;
-            border-bottom-color: var(--accent-purple);
-            border-radius: 50%;
-            animation: ringSpin 6s linear infinite reverse;
-        }
-
-        @keyframes ringSpin {
-            from { transform: translateX(-50%) rotate(0deg); }
-            to { transform: translateX(-50%) rotate(360deg); }
-        }
-
-        .egg {
-            position: absolute;
-            bottom: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70px;
-            height: 90px;
-            transition: all 0.5s ease;
-        }
-
-        .egg-body {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(180deg, #fef3c7 0%, #fde68a 50%, #d97706 100%);
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            box-shadow: 
-                inset -10px -10px 20px rgba(0, 0, 0, 0.2),
-                inset 10px 10px 20px rgba(255, 255, 255, 0.3),
-                0 10px 30px rgba(234, 179, 8, 0.3);
-            animation: eggRock 3s ease-in-out infinite;
-        }
-
-        @keyframes eggRock {
-            0%, 100% { transform: rotate(-2deg); }
-            50% { transform: rotate(2deg); }
-        }
-
-        .egg-cracks {
-            position: absolute;
-            top: 30%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60%;
-            height: 40%;
-            opacity: 0;
-            transition: opacity 0.5s;
-        }
-
-        .egg.cracking .egg-cracks {
-            opacity: 1;
-        }
-
-        .egg-crack {
-            stroke: #92400e;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-        }
-
-        .egg.hatching .egg-body {
-            animation: eggShake 0.1s infinite;
-        }
-
-        @keyframes eggShake {
-            0%, 100% { transform: translateX(-2px) rotate(-1deg); }
-            50% { transform: translateX(2px) rotate(1deg); }
-        }
-
-        .egg.hatched {
-            opacity: 0;
-            transform: translateX(-50%) scale(0);
-            transition: all 1s ease;
-        }
-
-        .creature {
-            position: absolute;
-            bottom: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 120px;
-            opacity: 0;
-            transition: all 1s ease;
-        }
-
-        .creature.visible {
-            opacity: 1;
-            animation: creatureBounce 2s ease-in-out infinite;
-        }
-
-        @keyframes creatureBounce {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(-10px); }
-        }
-
-        .creature-body {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70px;
-            height: 80px;
-            background: linear-gradient(180deg, #a855f7 0%, #7c3aed 100%);
-            border-radius: 50% 50% 40% 40%;
-            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
-        }
-
-        .creature-face {
-            position: absolute;
-            top: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 50px;
-            height: 40px;
-        }
-
-        .creature-eye {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            background: white;
-            border-radius: 50%;
-            top: 0;
-        }
-
-        .creature-eye::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            background: #1e1b4b;
-            border-radius: 50%;
-            top: 3px;
-            left: 3px;
-            animation: eyeLook 3s ease-in-out infinite;
-        }
-
-        @keyframes eyeLook {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(3px); }
-            75% { transform: translateX(-3px); }
-        }
-
-        .creature-eye.left { left: 5px; }
-        .creature-eye.right { right: 5px; }
-
-        .creature-mouth {
-            position: absolute;
-            bottom: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 15px;
-            height: 8px;
-            background: #581c87;
-            border-radius: 0 0 50% 50%;
-        }
-
-        .creature-antenna {
-            position: absolute;
-            top: -20px;
-            width: 4px;
-            height: 25px;
-            background: linear-gradient(180deg, #a855f7 0%, #7c3aed 100%);
-            border-radius: 2px;
-        }
-
-        .creature-antenna::after {
-            content: '';
-            position: absolute;
-            top: -8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 10px;
-            height: 10px;
-            background: var(--accent-cyan);
-            border-radius: 50%;
-            animation: antennaPulse 1s ease-in-out infinite;
-        }
-
-        @keyframes antennaPulse {
-            0%, 100% { box-shadow: 0 0 10px var(--accent-cyan); }
-            50% { box-shadow: 0 0 20px var(--accent-cyan); }
-        }
-
-        .creature-antenna.left { left: 30px; transform: rotate(-15deg); }
-        .creature-antenna.right { right: 30px; transform: rotate(15deg); }
-
-        .creature-stats {
-            position: absolute;
-            bottom: -60px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 15px;
-        }
-
-        .creature-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .stat-icon {
-            font-size: 1.2rem;
-        }
-
-        .stat-bar {
-            width: 50px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .stat-fill {
-            height: 100%;
-            border-radius: 3px;
-            transition: width 0.5s ease;
-        }
-
-        .stat-fill.energy { background: var(--accent-gold); }
-        .stat-fill.intelligence { background: var(--accent-cyan); }
-        .stat-fill.health { background: var(--accent-green); }
-
-        .incubation-progress {
-            width: 100%;
-            max-width: 300px;
-            margin-top: 20px;
-        }
-
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
-            border-radius: 4px;
-            transition: width 0.5s ease;
-            box-shadow: 0 0 10px var(--accent-cyan);
-        }
-
-        .actions {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%);
-            color: #0a0e17;
-            box-shadow: 0 4px 20px rgba(234, 179, 8, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 30px rgba(234, 179, 8, 0.5);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: var(--accent-cyan);
-            border: 2px solid var(--accent-cyan);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(34, 211, 238, 0.1);
-            transform: translateY(-2px);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .wallet-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .wallet-section {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
-            padding: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .wallet-connect {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .wallet-address {
-            font-family: monospace;
-            font-size: 0.8rem;
-            color: var(--accent-cyan);
-            background: rgba(0, 0, 0, 0.3);
-            padding: 8px 12px;
-            border-radius: 6px;
-            word-break: break-all;
-        }
-
-        .wallet-balance {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--accent-gold);
-        }
-
-        .deposit-form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .form-input {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 12px;
-            color: var(--text-primary);
-            font-family: 'Rajdhani', sans-serif;
-            font-size: 1rem;
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-gold);
-        }
-
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            border-radius: 8px;
-            font-weight: 600;
-            z-index: 1000;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        .notification.success {
-            background: rgba(34, 197, 94, 0.2);
-            border: 1px solid #22c55e;
-            color: #86efac;
-        }
-
-        .notification.error {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #ef4444;
-            color: #fca5a5;
-        }
-
-        .notification.info {
-            background: rgba(34, 211, 238, 0.2);
-            border: 1px solid #22d3ee;
-            color: #67e8f9;
-        }
-
-        .state-label {
-            position: absolute;
-            top: -30px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 700;
-            padding: 5px 15px;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
-
-        .state-label.egg {
-            background: rgba(234, 179, 8, 0.2);
-            color: var(--accent-gold);
-            border: 1px solid var(--accent-gold);
-        }
-
-        .state-label.hatching {
-            background: rgba(168, 85, 247, 0.2);
-            color: var(--accent-purple);
-            border: 1px solid var(--accent-purple);
-            animation: pulse 1s infinite;
-        }
-
-        .state-label.creature {
-            background: rgba(34, 211, 238, 0.2);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan);
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .network-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .network-sepolia { background: #4f46e5; }
-        .network-base-sepolia { background: #0052ff; }
-        .network-base { background: #0052ff; }
-        .network-localhost { background: #059669; }
-
-        /* Header */
-        .app-header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            background: var(--bg-panel);
-            border-bottom: 1px solid var(--border-color);
-            z-index: 100;
-        }
-
-        .header-left, .header-right {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .network-indicator {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: var(--card-bg);
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .network-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #ef4444;
-            animation: pulse-dot 2s infinite;
-        }
-
-        .network-dot.connected {
-            background: #22c55e;
-        }
-
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .theme-switch {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            border: none;
-            border-radius: 50%;
-            background: var(--card-bg);
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: all 0.3s ease;
-        }
-
-        .theme-switch:hover {
-            transform: scale(1.1);
-            background: rgba(234, 179, 8, 0.2);
-        }
-
+        :root { --bg-dark: #0a0e17; --bg-panel: #121a2e; --accent-gold: #eab308; --accent-cyan: #22d3ee; --accent-purple: #a855f7; --accent-green: #22c55e; --accent-red: #ef4444; --text-primary: #f0f4f8; --text-secondary: #94a3b8; --grid-color: rgba(234, 179, 8, 0.15); --card-bg: rgba(0, 0, 0, 0.3); --border-color: rgba(255, 255, 255, 0.05); }
+        [data-theme="light"] { --bg-dark: #f8fafc; --bg-panel: #ffffff; --text-primary: #1e293b; --text-secondary: #64748b; --grid-color: rgba(234, 179, 8, 0.3); --card-bg: rgba(0, 0, 0, 0.05); --border-color: rgba(0, 0, 0, 0.1); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--bg-dark); min-height: 100vh; color: var(--text-primary); overflow-x: hidden; }
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 3s infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        
+        .app-layout { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 1fr auto; min-height: 100vh; }
+        .side-nav { grid-row: 1 / 3; background: var(--bg-panel); border-right: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+        .nav-logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--accent-gold); text-align: center; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .nav-section-title { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; padding: 10px 0 5px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; font-weight: 500; }
+        .nav-item:hover { background: var(--card-bg); }
+        .nav-item.active { background: rgba(234, 179, 8, 0.15); border: 1px solid var(--accent-gold); color: var(--accent-gold); }
+        
+        .main-content { padding: 20px; overflow-y: auto; min-height: calc(100vh - 80px); }
+        .wallet-bar { grid-column: 2; background: var(--bg-panel); border-top: 1px solid var(--border-color); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .wallet-bar-left, .wallet-bar-right { display: flex; align-items: center; gap: 20px; }
+        .network-stat { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .network-stat-label { color: var(--text-secondary); }
+        .network-stat-value { font-weight: 600; color: var(--accent-cyan); }
+        .wallet-balance-display { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent-gold); }
+        .connect-btn { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color: #0a0e17; border: none; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease; }
+        .connect-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(234, 179, 8, 0.4); }
+        .connected-wallet { display: flex; align-items: center; gap: 15px; }
+        .wallet-address-display { font-family: monospace; font-size: 0.85rem; color: var(--accent-cyan); background: var(--card-bg); padding: 8px 12px; border-radius: 6px; }
+        .wallet-network-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; background: #0052ff; color: white; }
+        .theme-toggle { background: var(--card-bg); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 1.2rem; transition: all 0.3s ease; }
+        .theme-toggle:hover { transform: scale(1.1); background: rgba(234, 179, 8, 0.2); }
         .theme-icon-light { display: none; }
         [data-theme="light"] .theme-icon-dark { display: none; }
         [data-theme="light"] .theme-icon-light { display: inline; }
-
-        /* Left-to-right flow reordering */
-        .app-container {
-            margin-top: 70px;
-        }
-
-        [data-theme="light"] body {
-            background: var(--bg-dark);
-        }
-
-        [data-theme="light"] .panel {
-            background: linear-gradient(145deg, var(--bg-panel) 0%, #f1f5f9 100%);
-            border-color: rgba(234, 179, 8, 0.3);
-        }
-
-        [data-theme="light"] .stat-card,
-        [data-theme="light"] .wallet-section {
-            background: var(--card-bg);
-            border-color: var(--border-color);
-        }
-
-        [data-theme="light"] .form-input {
-            background: rgba(0, 0, 0, 0.05);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-        }
-
-        [data-theme="light"] .wallet-address {
-            background: rgba(0, 0, 0, 0.05);
-        }
-
-        /* Transaction History Styles */
-        .tx-history-item {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 8px;
-            border-left: 3px solid var(--accent-gold);
-        }
-
-        .tx-history-item.success {
-            border-left-color: #22c55e;
-        }
-
-        .tx-history-item.failed {
-            border-left-color: #ef4444;
-        }
-
-        .tx-history-item.pending {
-            border-left-color: #f59e0b;
-        }
-
-        .tx-type {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-gold);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .tx-hash {
-            font-family: monospace;
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-            margin: 4px 0;
-            word-break: break-all;
-        }
-
-        .tx-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 0.7rem;
-            color: var(--accent-cyan);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .tx-link:hover {
-            color: var(--accent-gold);
-        }
-
-        .tx-amount {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            color: var(--accent-green);
-            font-weight: 600;
-        }
-
-        .tx-time {
-            font-size: 0.65rem;
-            color: var(--text-secondary);
-        }
-
-        .tx-status {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.6rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .tx-status.success { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
-        .tx-status.failed { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
-        .tx-status.pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        
+        .agent-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.3s ease; }
+        .agent-card:hover { border-color: var(--accent-purple); transform: translateX(3px); }
+        .agent-card.incubating { border-color: var(--accent-cyan); background: rgba(34, 211, 238, 0.1); }
+        .agent-card-name { font-weight: 600; font-size: 0.85rem; color: var(--accent-gold); }
+        .agent-card-status { font-size: 0.7rem; text-transform: uppercase; margin-top: 3px; }
+        
+        .view { display: none; }
+        .view.active { display: block; }
+        .view-title { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--accent-gold); margin-bottom: 20px; }
+        
+        .vault-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color); }
+        .stat-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--accent-gold); margin-top: 5px; }
+        .stat-value.cyan { color: var(--accent-cyan); }
+        .stat-value.purple { color: var(--accent-purple); }
+        .stat-value.green { color: var(--accent-green); }
+        
+        .deposit-input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .amount-slider { -webkit-appearance: none; width: 100%; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); outline: none; }
+        .amount-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gold); cursor: pointer; box-shadow: 0 0 10px rgba(234, 179, 8, 0.5); }
+        .amount-row { display: flex; align-items: center; gap: 10px; }
+        .amount-input { flex: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; color: var(--text-primary); font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; }
+        .amount-input:focus { outline: none; border-color: var(--accent-gold); }
+        .max-btn { padding: 12px 20px; background: transparent; border: 2px solid var(--accent-gold); border-radius: 8px; color: var(--accent-gold); font-family: 'Orbitron', sans-serif; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .max-btn:hover { background: var(--accent-gold); color: #0a0e17; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { background: var(--bg-panel); border: 1px solid var(--accent-gold); border-radius: 16px; padding: 30px; max-width: 450px; width: 90%; transform: scale(0.9); transition: all 0.3s ease; }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: var(--accent-gold); margin-bottom: 20px; text-align: center; }
+        .modal-input { width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; color: var(--text-primary); font-family: 'Rajdhani', sans-serif; font-size: 1rem; margin-bottom: 15px; }
+        .modal-input:focus { outline: none; border-color: var(--accent-gold); }
+        .modal-actions { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
+        .modal-btn { padding: 15px 30px; border: none; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .modal-btn.primary { background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color: #0a0e17; }
+        .modal-btn.secondary { background: transparent; border: 2px solid var(--text-secondary); color: var(--text-secondary); }
+        .modal-btn:hover { transform: translateY(-2px); }
+        
+        .incubation-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 900px) { .incubation-container { grid-template-columns: 1fr; } }
+        .incubation-main { text-align: center; }
+        .egg-container { position: relative; width: 200px; height: 250px; margin: 0 auto 30px; }
+        .egg-body-large { width: 100px; height: 140px; background: linear-gradient(180deg, #fef3c7 0%, #fde68a 50%, #d97706 100%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin: 50px auto 0; box-shadow: 0 10px 30px rgba(234, 179, 8, 0.3); animation: eggRock 3s ease-in-out infinite; }
+        @keyframes eggRock { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        .incubation-progress { width: 100%; margin: 20px 0; }
+        .progress-bar { width: 100%; height: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-purple) 100%); border-radius: 6px; transition: width 0.5s ease; }
+        
+        .ai-dev-panel { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .ai-dev-title { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--accent-purple); margin-bottom: 15px; }
+        .ai-skill { margin-bottom: 12px; }
+        .ai-skill-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
+        .ai-skill-bar { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; }
+        .ai-skill-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+        
+        .wild-agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .wild-agent-card { background: linear-gradient(145deg, var(--bg-panel) 0%, rgba(168, 85, 247, 0.1) 100%); border: 2px solid var(--accent-purple); border-radius: 16px; padding: 20px; text-align: center; transition: all 0.3s ease; }
+        .wild-agent-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3); }
+        .wild-agent-avatar { font-size: 3rem; margin-bottom: 10px; }
+        .wild-agent-name { font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--accent-purple); margin-bottom: 10px; }
+        .wild-agent-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px; }
+        .recall-btn { padding: 10px 20px; background: var(--accent-purple); border: none; border-radius: 8px; color: white; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease; }
+        .recall-btn:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(168, 85, 247, 0.5); }
+        
+        .notification { position: fixed; top: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; font-weight: 600; z-index: 1001; animation: slideIn 0.3s ease; max-width: 400px; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .notification.success { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
+        .notification.error { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        .notification.info { background: rgba(34, 211, 238, 0.2); border: 1px solid #22d3ee; color: #67e8f9; }
+        
+        [data-theme="light"] .stars { display: none; }
     </style>
 </head>
 <body>
     <div class="stars" id="stars"></div>
-
-    <!-- Header with Network Indicator & Theme Switch -->
-    <header class="app-header">
-        <div class="header-left">
-            <span class="network-indicator" id="networkIndicator">
-                <span class="network-dot"></span>
-                <span class="network-name" id="networkName">Not Connected</span>
-            </span>
-        </div>
-        <div class="header-right">
-            <button class="theme-switch" id="themeSwitch" onclick="toggleTheme()" title="Toggle theme">
-                <span class="theme-icon-dark">🌙</span>
-                <span class="theme-icon-light">☀️</span>
-            </button>
-        </div>
-    </header>
-
-    <div class="app-container">
-        <!-- Left Panel - Wallet (step 1: connect wallet) -->
-        <div class="panel wallet-panel">
-            <div class="panel-title">👛 Wallet</div>
-            
-            <div class="wallet-section">
-                <div class="wallet-connect" id="walletConnect">
-                    <button class="btn btn-primary" onclick="connectWallet()">
-                        Connect Wallet
-                    </button>
-                </div>
-                <div class="wallet-connect" id="walletInfo" style="display: none;">
-                    <div class="wallet-address" id="walletAddress"></div>
-                    <span class="network-badge network-base-sepolia" id="networkBadge">Base Sepolia</span>
-                    <div class="wallet-balance" id="walletBalance">0.00 ETH</div>
-                </div>
+    <div class="app-layout">
+        <nav class="side-nav">
+            <div class="nav-logo">CRADLE</div>
+            <div class="nav-section">
+                <div class="nav-item active" data-view="agents" onclick="switchView('agents')"><span>🧬</span><span>My Agents</span></div>
+                <div class="nav-item" data-view="incubate" onclick="switchView('incubate')"><span>🥚</span><span>Incubate</span></div>
+                <div class="nav-item" data-view="vault" onclick="switchView('vault')"><span>💎</span><span>Vault</span></div>
+                <div class="nav-item" data-view="wild" onclick="switchView('wild')"><span>🌿</span><span>Wild Agents</span></div>
             </div>
-
-            <div class="wallet-section">
-                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">Deposit to Vault</div>
-                <div class="deposit-form">
-                    <input type="number" step="0.001" min="0.001" class="form-input" id="depositAmount" placeholder="Amount (ETH)">
-                    <button class="btn btn-primary" onclick="depositToVault()" id="depositSubmitBtn">
-                        Deposit
-                    </button>
-                </div>
+            <div class="nav-section" style="margin-top: auto;">
+                <div class="nav-section-title">Your Agents</div>
+                <div id="agentList"></div>
             </div>
-
-            <div class="wallet-section">
-                <div class="stat-label">Your Agents</div>
-                <div id="agentCount" style="font-size: 1.2rem; color: var(--accent-gold); margin-top: 5px;">0</div>
+        </nav>
+        <main class="main-content">
+            <div class="view active" id="agentsView">
+                <h1 class="view-title">🧬 My Agents</h1>
+                <div id="mainAgentDisplay"><p style="color: var(--text-secondary);">Select an agent from the sidebar or incubate a new one.</p></div>
             </div>
-
-            <!-- Transaction History -->
-            <div class="wallet-section">
-                <div class="panel-title" style="font-size: 0.7rem; margin-bottom: 10px;">📜 Transaction History</div>
-                <div id="txHistory" style="max-height: 200px; overflow-y: auto;">
-                    <div style="color: var(--text-secondary); font-size: 0.8rem; text-align: center; padding: 20px 0;">
-                        No transactions yet
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Center Panel - Vault Stats (step 2: view vault) -->
-        <div class="panel vault-panel">
-            <div class="panel-title">💎 Vault</div>
-            
-            <div class="stat-card">
-                <div class="stat-label">Deposited ETH</div>
-                <div class="stat-value" id="depositedEth">0.00</div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-label">Yield Earned</div>
-                <div class="stat-value cyan" id="yieldEarned">0.00</div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-label">Incubator Capacity</div>
-                <div class="stat-value purple" id="capacity">1.0 ETH</div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-label">Days Running</div>
-                <div class="stat-value green" id="daysRunning">0</div>
-            </div>
-        </div>
-
-        <!-- Right Panel - Game Area (step 3: interact with egg) -->
-        <div class="panel game-panel">
-            <h1 class="game-title">CRADLE</h1>
-            <p class="game-subtitle">AI Agent Incubation System</p>
-
-            <div class="isometric-scene">
-                <div class="isometric-floor"></div>
-                
-                <div class="incubator" id="incubator">
-                    <div class="state-label egg" id="stateLabel">🥚 EGG STAGE</div>
-                    
-                    <div class="incubator-base"></div>
-                    <div class="incubator-pod"></div>
-                    <div class="incubator-rings"></div>
-                    
-                    <div class="egg" id="egg">
-                        <div class="egg-body"></div>
-                        <svg class="egg-cracks" viewBox="0 0 70 90">
-                            <path class="egg-crack" d="M35 20 L30 35 L40 45 L35 60"/>
-                            <path class="egg-crack" d="M35 20 L45 35 L30 50 L40 65"/>
-                            <path class="egg-crack" d="M25 30 L35 45 L25 60"/>
-                        </svg>
-                    </div>
-                    
-                    <div class="creature" id="creature">
-                        <div class="creature-antenna left"></div>
-                        <div class="creature-antenna right"></div>
-                        <div class="creature-body"></div>
-                        <div class="creature-face">
-                            <div class="creature-eye left"></div>
-                            <div class="creature-eye right"></div>
-                            <div class="creature-mouth"></div>
+            <div class="view" id="incubateView">
+                <h1 class="view-title">🥚 Incubate New Agent</h1>
+                <div class="incubation-container">
+                    <div class="incubation-main">
+                        <div class="egg-container"><div class="egg-body-large" id="mainEgg"></div></div>
+                        <div class="incubation-progress">
+                            <div class="progress-bar"><div class="progress-fill" id="incubationProgress" style="width: 0%"></div></div>
+                            <p id="incubationStatus" style="margin-top: 10px; color: var(--text-secondary);">Ready to incubate</p>
                         </div>
-                        <div class="creature-stats">
-                            <div class="creature-stat">
-                                <span class="stat-icon">⚡</span>
-                                <div class="stat-bar">
-                                    <div class="stat-fill energy" style="width: 80%"></div>
-                                </div>
+                    </div>
+                    <div>
+                        <div class="deposit-input-group">
+                            <label class="stat-label">ETH Amount (with slider)</label>
+                            <input type="range" class="amount-slider" id="amountSlider" min="0.01" max="10" step="0.01" value="1" oninput="updateAmountFromSlider()">
+                            <div class="amount-row">
+                                <input type="number" class="amount-input" id="incubateAmount" value="1" step="0.01" min="0.01" oninput="updateSliderFromAmount()">
+                                <span style="color: var(--accent-gold); font-weight: 700;">ETH</span>
+                                <button class="max-btn" onclick="setMaxAmount()">MAX</button>
                             </div>
-                            <div class="creature-stat">
-                                <span class="stat-icon">🧠</span>
-                                <div class="stat-bar">
-                                    <div class="stat-fill intelligence" style="width: 65%"></div>
-                                </div>
-                            </div>
-                            <div class="creature-stat">
-                                <span class="stat-icon">❤️</span>
-                                <div class="stat-bar">
-                                    <div class="stat-fill health" style="width: 90%"></div>
-                                </div>
-                            </div>
+                        </div>
+                        <button class="modal-btn primary" style="width: 100%;" onclick="openIncubateModal()">🚀 Start Incubation</button>
+                        <div class="ai-dev-panel" id="aiDevPanel" style="display: none;">
+                            <div class="ai-dev-title">🤖 AI Development</div>
+                            <div class="ai-skill"><div class="ai-skill-label"><span>Neural Growth</span><span id="neuralValue">0%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" id="neuralFill" style="width: 0%; background: var(--accent-purple);"></div></div></div>
+                            <div class="ai-skill"><div class="ai-skill-label"><span>Capabilities</span><span id="capValue">0%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" id="capFill" style="width: 0%; background: var(--accent-cyan);"></div></div></div>
+                            <div class="ai-skill"><div class="ai-skill-label"><span>Personality</span><span id="personaValue">0%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" id="personaFill" style="width: 0%; background: var(--accent-green);"></div></div></div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="incubation-progress">
-                <div class="progress-label">
-                    <span>Incubation Progress</span>
-                    <span id="progressPercent">0%</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            <div class="view" id="vaultView">
+                <h1 class="view-title">💎 Vault Statistics</h1>
+                <div class="vault-stats">
+                    <div class="stat-card"><div class="stat-label">Total Deposited</div><div class="stat-value" id="vaultDeposited">0.00 ETH</div></div>
+                    <div class="stat-card"><div class="stat-label">Yield Earned</div><div class="stat-value cyan" id="vaultYield">0.00 ETH</div></div>
+                    <div class="stat-card"><div class="stat-label">Agents Incubated</div><div class="stat-value purple" id="vaultAgents">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Days Active</div><div class="stat-value green" id="vaultDays">0</div></div>
                 </div>
             </div>
-
-            <div class="actions">
-                <button class="btn btn-primary" id="depositBtn" onclick="handleDeposit()">
-                    💰 Deposit ETH
-                </button>
-                <button class="btn btn-secondary" id="hatchBtn" onclick="forceHatch()" disabled>
-                    🐣 Hatch Now
-                </button>
+            <div class="view" id="wildView">
+                <h1 class="view-title">🌿 Wild & Free Agents</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">Agents you've released into the wild</p>
+                <div class="wild-agents-grid" id="wildAgentsGrid"><p style="color: var(--text-secondary);">No wild agents yet. Release an agent to set them free!</p></div>
+            </div>
+        </main>
+        <div class="wallet-bar">
+            <div class="wallet-bar-left">
+                <div class="network-stat"><span class="network-stat-label">Network:</span><span class="network-stat-value" id="walletNetwork">Not Connected</span></div>
+                <div class="network-stat"><span class="network-stat-label">Status:</span><span class="network-stat-value" id="walletStatus" style="color: var(--accent-red);">Disconnected</span></div>
+            </div>
+            <div class="wallet-bar-right">
+                <span class="wallet-balance-display" id="walletBalanceDisplay">0.00 ETH</span>
+                <button class="connect-btn" id="connectBtn" onclick="connectWallet()">🔗 Connect Wallet</button>
+                <div class="connected-wallet" id="connectedWallet" style="display: none;">
+                    <span class="wallet-address-display" id="walletAddressDisplay"></span>
+                    <span class="wallet-network-badge" id="walletNetworkBadge">Base Sepolia</span>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()"><span class="theme-icon-dark">🌙</span><span class="theme-icon-light">☀️</span></button>
             </div>
         </div>
     </div>
-
+    <div class="modal-overlay" id="incubateModal">
+        <div class="modal">
+            <div class="modal-title">🥚 Incubate New Agent</div>
+            <input type="text" class="modal-input" id="agentNameInput" placeholder="Agent Name (optional)">
+            <textarea class="modal-input" id="agentDescInput" placeholder="Agent Description / Personality" rows="3"></textarea>
+            <div class="deposit-input-group">
+                <label class="stat-label">ETH to Stake</label>
+                <div class="amount-row">
+                    <input type="number" class="amount-input" id="modalAmount" value="1" step="0.01" min="0.01">
+                    <button class="max-btn" onclick="setModalMax()">MAX</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn primary" onclick="confirmIncubation()">🚀 Incubate</button>
+            </div>
+        </div>
+    </div>
     <script>
-        let gameState = {
-            phase: 'egg',
-            progress: 0,
-            capacity: 1.0,
-            deposited: 0,
-            yieldEarned: 0,
-            daysRunning: 0,
-            creature: {
-                energy: 80,
-                intelligence: 65,
-                health: 90
-            }
+        let walletState = { connected: false, address: null, balance: 0, provider: null, signer: null, network: null };
+        let appState = {
+            agents: [
+                { id: 1, name: 'Aegis', status: 'ready', staked: 2.5, neural: 85, capabilities: 72, personality: 90 },
+                { id: 2, name: 'Nova', status: 'incubating', staked: 1.0, neural: 45, capabilities: 30, personality: 20 }
+            ],
+            wildAgents: [
+                { id: 1, name: 'Zephyr', avatar: '🦋', desc: 'Free-spirited wanderer' },
+                { id: 2, name: 'Atlas', avatar: '🌟', desc: 'Independent knowledge seeker' }
+            ],
+            vaultDeposited: 3.5, yieldEarned: 0.12, daysActive: 7
         };
+        const NETWORKS = { 84532: { name: 'Base Sepolia', badge: 'Base Sepolia' }, 8453: { name: 'Base', badge: 'Base' }, 31337: { name: 'Localhost', badge: 'Localhost' }, 11155111: { name: 'Sepolia', badge: 'Sepolia' } };
 
-        let walletState = {
-            connected: false,
-            address: null,
-            balance: 0,
-            provider: null,
-            signer: null,
-            network: null
-        };
+        document.addEventListener('DOMContentLoaded', () => { loadTheme(); generateStars(); renderAgents(); renderWildAgents(); updateVaultUI(); });
 
-        // Transaction history (stored in memory, can be extended to localStorage)
-        let transactionHistory = [];
+        function loadTheme() { const saved = localStorage.getItem('craidle-theme'); if (saved === 'light') document.body.setAttribute('data-theme', 'light'); }
+        function toggleTheme() { const current = document.body.getAttribute('data-theme'); const newTheme = current === 'light' ? 'dark' : 'light'; document.body.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light'); localStorage.setItem('craidle-theme', newTheme); generateStars(); showNotification(newTheme === 'light' ? '☀️ Light theme' : '🌙 Dark theme', 'info'); }
+        function generateStars() { const container = document.getElementById('stars'); if (document.body.getAttribute('data-theme') === 'light') { container.style.display = 'none'; return; } container.style.display = 'block'; container.innerHTML = ''; for (let i = 0; i < 50; i++) { const star = document.createElement('div'); star.className = 'star'; star.style.left = Math.random() * 100 + '%'; star.style.top = Math.random() * 100 + '%'; star.style.width = Math.random() * 2 + 1 + 'px'; star.style.height = star.style.width; star.style.animationDelay = Math.random() * 3 + 's'; container.appendChild(star); } }
 
-        // Get Etherscan/Blockscan URL based on network
-        function getExplorerUrl(chainId, hash, type = 'tx') {
-            const explorers = {
-                84532: 'https://sepolia.basescan.org',      // Base Sepolia
-                8453: 'https://basescan.org',               // Base Mainnet
-                11155111: 'https://sepolia.etherscan.io',   // Sepolia
-                1: 'https://etherscan.io',                  // Ethereum Mainnet
-                31337: null                                  // Localhost
-            };
-            const explorer = explorers[chainId];
-            if (!explorer) return null;
-            return `${explorer}/${type}/${hash}`;
-        }
+        function switchView(viewName) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(viewName + 'View').classList.add('active'); document.querySelector('[data-view="' + viewName + '"]').classList.add('active'); }
 
-        // Format timestamp to relative time
-        function formatTimeAgo(timestamp) {
-            const seconds = Math.floor((Date.now() - timestamp) / 1000);
-            if (seconds < 60) return 'Just now';
-            const minutes = Math.floor(seconds / 60);
-            if (minutes < 60) return `${minutes}m ago`;
-            const hours = Math.floor(minutes / 60);
-            if (hours < 24) return `${hours}h ago`;
-            const days = Math.floor(hours / 24);
-            return `${days}d ago`;
-        }
+        async function connectWallet() { try { if (!window.ethereum) { showNotification('Please install MetaMask!', 'error'); return; } walletState.provider = new ethers.BrowserProvider(window.ethereum); walletState.signer = await walletState.provider.getSigner(); walletState.address = await walletState.signer.getAddress(); const network = await walletState.provider.getNetwork(); walletState.network = Number(network.chainId); const balance = await walletState.provider.getBalance(walletState.address); walletState.balance = Number(ethers.formatEther(balance)); walletState.connected = true; updateWalletUI(); showNotification('✅ Wallet connected!', 'success'); } catch (error) { console.error(error); showNotification('Failed to connect wallet', 'error'); } }
+        function updateWalletUI() { const connectBtn = document.getElementById('connectBtn'); const connectedWallet = document.getElementById('connectedWallet'); const balanceDisplay = document.getElementById('walletBalanceDisplay'); const addressDisplay = document.getElementById('walletAddressDisplay'); const networkDisplay = document.getElementById('walletNetwork'); const networkBadge = document.getElementById('walletNetworkBadge'); const walletStatus = document.getElementById('walletStatus'); if (walletState.connected) { connectBtn.style.display = 'none'; connectedWallet.style.display = 'flex'; balanceDisplay.textContent = walletState.balance.toFixed(4) + ' ETH'; addressDisplay.textContent = walletState.address.slice(0, 6) + '...' + walletState.address.slice(-4); const netInfo = NETWORKS[walletState.network] || { name: 'Unknown' }; networkDisplay.textContent = netInfo.name; networkBadge.textContent = netInfo.badge; walletStatus.textContent = 'Connected'; walletStatus.style.color = 'var(--accent-green)'; } else { connectBtn.style.display = 'flex'; connectedWallet.style.display = 'none'; networkDisplay.textContent = 'Not Connected'; walletStatus.textContent = 'Disconnected'; walletStatus.style.color = 'var(--accent-red)'; } }
 
-        // Add transaction to history
-        function addTransaction(tx) {
-            const txData = {
-                id: Date.now(),
-                hash: tx.hash,
-                type: tx.type || 'deposit',
-                amount: tx.amount,
-                status: tx.status || 'pending',
-                timestamp: tx.timestamp || Date.now(),
-                chainId: walletState.network
-            };
-            transactionHistory.unshift(txData);
-            // Keep only last 20 transactions
-            if (transactionHistory.length > 20) transactionHistory.pop();
-            renderTransactionHistory();
-            return txData;
-        }
+        function renderAgents() { const list = document.getElementById('agentList'); if (appState.agents.length === 0) { list.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.8rem;">No agents yet</p>'; return; } list.innerHTML = appState.agents.map(agent => '<div class="agent-card ' + agent.status + '" onclick="showAgent(' + agent.id + ')"><div class="agent-card-name">' + agent.name + '</div><div class="agent-card-status" style="color: ' + (agent.status === 'ready' ? 'var(--accent-green)' : 'var(--accent-cyan)') + '">' + agent.status + '</div></div>').join(''); }
+        function showAgent(id) { const agent = appState.agents.find(a => a.id === id); if (!agent) return; const display = document.getElementById('mainAgentDisplay'); display.innerHTML = '<div class="stat-card" style="max-width: 400px;"><h2 style="font-family: Orbitron; color: var(--accent-gold); margin-bottom: 15px;">' + agent.name + '</h2><p style="color: var(--text-secondary); margin-bottom: 20px;">Status: <span style="color: ' + (agent.status === 'ready' ? 'var(--accent-green)' : 'var(--accent-cyan)') + '">' + agent.status.toUpperCase() + '</span></p><p style="margin-bottom: 10px;">Staked: <strong style="color: var(--accent-gold)">' + agent.staked + ' ETH</strong></p><div class="ai-skill" style="margin-top: 15px;"><div class="ai-skill-label"><span>Neural Growth</span><span>' + agent.neural + '%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" style="width: ' + agent.neural + '%;"></div></div></div><div class="ai-skill"><div class="ai-skill-label"><span>Capabilities</span><span>' + agent.capabilities + '%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" style="width: ' + agent.capabilities + '%; background: var(--accent-cyan);"></div></div></div><div class="ai-skill"><div class="ai-skill-label"><span>Personality</span><span>' + agent.personality + '%</span></div><div class="ai-skill-bar"><div class="ai-skill-fill" style="width: ' + agent.personality + '%; background: var(--accent-green);"></div></div></div>' + (agent.status === 'ready' ? '<button class="recall-btn" style="margin-top: 15px; width: 100%;" onclick="releaseAgent(' + agent.id + ')">🌿 Release to Wild</button>' : '') + '</div>'; switchView('agents'); }
 
-        // Update transaction status
-        function updateTransactionStatus(hash, status) {
-            const tx = transactionHistory.find(t => t.hash === hash);
-            if (tx) {
-                tx.status = status;
-                renderTransactionHistory();
-            }
-        }
+        function releaseAgent(id) { const agent = appState.agents.find(a => a.id === id); if (!agent) return; appState.agents = appState.agents.filter(a => a.id !== id); appState.wildAgents.push({ id: Date.now(), name: agent.name, avatar: ['🦋', '🌟', '🦊', '🐺', '🦄'][Math.floor(Math.random() * 5)], desc: 'Released agent from incubator' }); renderAgents(); renderWildAgents(); showNotification('🌿 ' + agent.name + ' released to the wild!', 'info'); }
 
-        // Render transaction history UI
-        function renderTransactionHistory() {
-            const container = document.getElementById('txHistory');
-            if (!container) return;
+        function renderWildAgents() { const grid = document.getElementById('wildAgentsGrid'); if (appState.wildAgents.length === 0) { grid.innerHTML = '<p style="color: var(--text-secondary);">No wild agents yet!</p>'; return; } grid.innerHTML = appState.wildAgents.map(agent => '<div class="wild-agent-card"><div class="wild-agent-avatar">' + agent.avatar + '</div><div class="wild-agent-name">' + agent.name + '</div><div class="wild-agent-desc">' + agent.desc + '</div><button class="recall-btn" onclick="recallAgent(\'' + agent.name + '\')">🔄 Recall</button></div>').join(''); }
 
-            if (transactionHistory.length === 0) {
-                container.innerHTML = `
-                    <div style="color: var(--text-secondary); font-size: 0.8rem; text-align: center; padding: 20px 0;">
-                        No transactions yet
-                    </div>
-                `;
-                return;
-            }
+        function recallAgent(name) { const agent = appState.wildAgents.find(a => a.name === name); if (!agent) return; appState.wildAgents = appState.wildAgents.filter(a => a.name !== name); appState.agents.push({ id: Date.now(), name: agent.name, status: 'ready', staked: 1.0, neural: 50, capabilities: 50, personality: 50 }); renderWildAgents(); renderAgents(); showNotification('🔄 ' + name + ' recalled!', 'success'); }
 
-            container.innerHTML = transactionHistory.map(tx => {
-                const explorerUrl = getExplorerUrl(tx.chainId, tx.hash);
-                const statusClass = tx.status === 'confirmed' ? 'success' : (tx.status === 'failed' ? 'failed' : 'pending');
-                const statusText = tx.status === 'confirmed' ? 'Confirmed' : (tx.status === 'failed' ? 'Failed' : 'Pending');
-                const typeIcon = tx.type === 'deposit' ? '💰' : (tx.type === 'withdraw' ? '⬇️' : '📤');
+        function updateVaultUI() { document.getElementById('vaultDeposited').textContent = appState.vaultDeposited.toFixed(2) + ' ETH'; document.getElementById('vaultYield').textContent = appState.yieldEarned.toFixed(4) + ' ETH'; document.getElementById('vaultAgents').textContent = appState.agents.length; document.getElementById('vaultDays').textContent = appState.daysActive; }
 
-                return `
-                    <div class="tx-history-item ${statusClass}">
-                        <div class="tx-type">${typeIcon} ${tx.type || 'Transaction'}</div>
-                        <div class="tx-amount">${tx.amount} ETH</div>
-                        <div class="tx-hash">${tx.hash.slice(0, 10)}...${tx.hash.slice(-8)}</div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-                            ${explorerUrl ? `<a href="${explorerUrl}" target="_blank" class="tx-link">🔗 View on Explorer ↗</a>` : ''}
-                            <span class="tx-status ${statusClass}">${statusText}</span>
-                        </div>
-                        <div class="tx-time">${formatTimeAgo(tx.timestamp)}</div>
-                    </div>
-                `;
-            }).join('');
-        }
+        function updateAmountFromSlider() { document.getElementById('incubateAmount').value = document.getElementById('amountSlider').value; }
+        function updateSliderFromAmount() { document.getElementById('amountSlider').value = document.getElementById('incubateAmount').value; }
+        function setMaxAmount() { const max = walletState.connected ? walletState.balance : 10; document.getElementById('amountSlider').value = max; document.getElementById('incubateAmount').value = max.toFixed(4); }
 
-        // Vault contract address (update for production)
-        const VAULT_ADDRESS = "0x0000000000000000000000000000000000000000";
+        function openIncubateModal() { document.getElementById('incubateModal').classList.add('active'); }
+        function closeModal() { document.getElementById('incubateModal').classList.remove('active'); }
+        function setModalMax() { const max = walletState.connected ? walletState.balance : 10; document.getElementById('modalAmount').value = max.toFixed(4); }
+        function confirmIncubation() { const name = document.getElementById('agentNameInput').value || 'Agent-' + Math.floor(Math.random() * 1000); const desc = document.getElementById('agentDescInput').value || 'AI Agent'; const amount = parseFloat(document.getElementById('modalAmount').value) || 1; closeModal(); startIncubationProcess(name, desc, amount); }
 
-        const NETWORKS = {
-            84532: { name: 'Base Sepolia', badge: 'network-base-sepolia', vault: "0x0000000000000000000000000000000000000000" },
-            8453: { name: 'Base', badge: 'network-base', vault: "0x0000000000000000000000000000000000000000" },
-            31337: { name: 'Localhost', badge: 'network-localhost', vault: "0x0000000000000000000000000000000000000000" },
-            11155111: { name: 'Sepolia', badge: 'network-sepolia', vault: "0x0000000000000000000000000000000000000000" }
-        };
+        function startIncubationProcess(name, desc, amount) { appState.vaultDeposited += amount; const newAgent = { id: Date.now(), name: name, status: 'incubating', staked: amount, neural: 0, capabilities: 0, personality: 0, description: desc }; appState.agents.push(newAgent); renderAgents(); updateVaultUI(); document.getElementById('aiDevPanel').style.display = 'block'; document.getElementById('incubationStatus').textContent = '🥚 Incubating ' + name + '...'; let progress = 0; const interval = setInterval(() => { progress += Math.random() * 5; if (progress >= 100) { progress = 100; clearInterval(interval); completeIncubation(newAgent.id); } document.getElementById('incubationProgress').style.width = progress + '%'; document.getElementById('neuralValue').textContent = Math.floor(progress) + '%'; document.getElementById('neuralFill').style.width = progress + '%'; document.getElementById('capValue').textContent = Math.floor(progress * 0.8) + '%'; document.getElementById('capFill').style.width = (progress * 0.8) + '%'; document.getElementById('personaValue').textContent = Math.floor(progress * 0.6) + '%'; document.getElementById('personaFill').style.width = (progress * 0.6) + '%'; }, 500); showNotification('🥚 Started incubating ' + name + ' with ' + amount + ' ETH!', 'success'); }
 
-        function generateStars() {
-            const starsContainer = document.getElementById('stars');
-            // Only generate stars in dark mode
-            if (document.body.getAttribute('data-theme') === 'light') {
-                starsContainer.style.display = 'none';
-                return;
-            }
-            starsContainer.style.display = 'block';
-            for (let i = 0; i < 100; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.width = Math.random() * 3 + 1 + 'px';
-                star.style.height = star.style.width;
-                star.style.animationDelay = Math.random() * 3 + 's';
-                starsContainer.appendChild(star);
-            }
-        }
+        function completeIncubation(agentId) { const agent = appState.agents.find(a => a.id === agentId); if (!agent) return; agent.status = 'ready'; agent.neural = 100; agent.capabilities = 100; agent.personality = 100; document.getElementById('incubationStatus').textContent = '🎉 ' + agent.name + ' is ready!'; renderAgents(); showNotification('🎉 ' + agent.name + ' has hatched!', 'success'); }
 
-        function toggleTheme() {
-            const currentTheme = document.body.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            document.body.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light');
-            localStorage.setItem('craidle-theme', newTheme);
-            generateStars();
-            showNotification(newTheme === 'light' ? '☀️ Light theme enabled' : '🌙 Dark theme enabled', 'info');
-        }
+        function showNotification(message, type) { const existing = document.querySelector('.notification'); if (existing) existing.remove(); const notif = document.createElement('div'); notif.className = 'notification ' + type; notif.textContent = message; document.body.appendChild(notif); setTimeout(() => notif.remove(), 3000); }
 
-        function loadTheme() {
-            const savedTheme = localStorage.getItem('craidle-theme');
-            if (savedTheme === 'light') {
-                document.body.setAttribute('data-theme', 'light');
-            }
-            generateStars();
-        }
-
-        function updateNetworkIndicator() {
-            const indicator = document.getElementById('networkIndicator');
-            const nameSpan = document.getElementById('networkName');
-            const dot = indicator.querySelector('.network-dot');
-            
-            if (walletState.connected) {
-                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown' };
-                nameSpan.textContent = netInfo.name;
-                dot.classList.add('connected');
-            } else {
-                nameSpan.textContent = 'Not Connected';
-                dot.classList.remove('connected');
-            }
-        }
-
-        async function connectWallet() {
-            try {
-                if (!window.ethereum) {
-                    showNotification('Please install MetaMask!', 'error');
-                    return;
-                }
-
-                walletState.provider = new ethers.BrowserProvider(window.ethereum);
-                walletState.signer = await walletState.provider.getSigner();
-                walletState.address = await walletState.signer.getAddress();
-                
-                const network = await walletState.provider.getNetwork();
-                walletState.network = Number(network.chainId);
-                
-                const balance = await walletState.provider.getBalance(walletState.address);
-                walletState.balance = Number(ethers.formatEther(balance));
-
-                walletState.connected = true;
-                updateWalletUI();
-                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown Network' };
-                showNotification(`✅ Wallet connected!\n👤 ${walletState.address.slice(0, 6)}...${walletState.address.slice(-4)}\n🌐 ${netInfo.name}`, 'success');
-            } catch (error) {
-                console.error('Wallet connection error:', error);
-                showNotification('Failed to connect wallet', 'error');
-            }
-        }
-
-        function updateWalletUI() {
-            const connectDiv = document.getElementById('walletConnect');
-            const infoDiv = document.getElementById('walletInfo');
-            const addressSpan = document.getElementById('walletAddress');
-            const balanceSpan = document.getElementById('walletBalance');
-            const badgeSpan = document.getElementById('networkBadge');
-
-            if (walletState.connected) {
-                connectDiv.style.display = 'none';
-                infoDiv.style.display = 'flex';
-                addressSpan.textContent = walletState.address.slice(0, 6) + '...' + walletState.address.slice(-4);
-                balanceSpan.textContent = walletState.balance.toFixed(4) + ' ETH';
-                
-                const netInfo = NETWORKS[walletState.network] || { name: 'Unknown', badge: 'network-other' };
-                badgeSpan.textContent = netInfo.name;
-                badgeSpan.className = 'network-badge ' + netInfo.badge;
-                
-                updateNetworkIndicator();
-            } else {
-                connectDiv.style.display = 'flex';
-                infoDiv.style.display = 'none';
-                updateNetworkIndicator();
-            }
-        }
-
-        async function depositToVault() {
-            if (!walletState.connected) {
-                showNotification('Please connect wallet first', 'error');
-                return;
-            }
-
-            const amount = document.getElementById('depositAmount').value;
-            if (!amount || amount <= 0) {
-                showNotification('Please enter a valid amount', 'error');
-                return;
-            }
-
-            const amountWei = ethers.parseEther(amount);
-            const network = walletState.network;
-            const vaultAddress = NETWORKS[network]?.vault;
-
-            if (!vaultAddress || vaultAddress === "0x0000000000000000000000000000000000000000") {
-                showNotification('Vault not deployed on this network', 'error');
-                return;
-            }
-
-            try {
-                showNotification('📝 Please sign the transaction in your wallet...', 'info');
-
-                // Send ETH to vault
-                const tx = await walletState.signer.sendTransaction({
-                    to: vaultAddress,
-                    value: amountWei
-                });
-
-                // Add to transaction history
-                const txData = addTransaction({
-                    hash: tx.hash,
-                    type: 'deposit',
-                    amount: amount,
-                    status: 'pending',
-                    timestamp: Date.now()
-                });
-
-                const explorerUrl = getExplorerUrl(walletState.network, tx.hash);
-                const shortHash = tx.hash.slice(0, 10) + '...';
-
-                showNotification(`⏳ Transaction submitted! Hash: ${shortHash}\nWaiting for confirmation...`, 'info');
-
-                const receipt = await tx.wait();
-
-                // Update transaction status
-                updateTransactionStatus(tx.hash, 'confirmed');
-
-                gameState.deposited += parseFloat(amount);
-                gameState.progress = Math.min((gameState.deposited / gameState.capacity) * 100, 100);
-                updateGameUI();
-
-                // Update wallet balance
-                const newBalance = await walletState.provider.getBalance(walletState.address);
-                walletState.balance = Number(ethers.formatEther(newBalance));
-                updateWalletUI();
-
-                if (gameState.progress >= 100 && gameState.phase === 'egg') {
-                    document.getElementById('hatchBtn').disabled = false;
-                    showNotification('🥚 Egg ready to hatch!', 'success');
-                }
-
-                // Success message with explorer link
-                const linkText = explorerUrl ? `\n🔗 <a href="${explorerUrl}" target="_blank" style="color: #22d3ee;">View on Explorer</a>` : '';
-                showNotification(`✅ Successfully deposited ${amount} ETH!${linkText}`, 'success');
-            } catch (error) {
-                console.error('Deposit error:', error);
-                
-                // Update transaction as failed if we have a hash
-                if (error.hash) {
-                    updateTransactionStatus(error.hash, 'failed');
-                }
-                
-                showNotification('❌ Deposit failed: ' + (error.reason || error.message), 'error');
-            }
-        }
-
-        function forceHatch() {
-            if (gameState.progress < 100) {
-                showNotification('Incubator not full yet!', 'error');
-                return;
-            }
-
-            gameState.phase = 'hatching';
-            updateGameUI();
-
-            const egg = document.getElementById('egg');
-            const stateLabel = document.getElementById('stateLabel');
-            
-            stateLabel.textContent = '🐣 HATCHING...';
-            stateLabel.className = 'state-label hatching';
-            egg.classList.add('hatching');
-
-            setTimeout(() => {
-                egg.classList.add('cracking');
-            }, 1000);
-
-            setTimeout(() => {
-                egg.classList.add('hatched');
-                gameState.phase = 'creature';
-                
-                const creature = document.getElementById('creature');
-                creature.classList.add('visible');
-                
-                stateLabel.textContent = '👽 CREATURE BORN!';
-                stateLabel.className = 'state-label creature';
-                
-                showNotification('🎉 Your agent has hatched!', 'success');
-            }, 3000);
-        }
-
-        function handleDeposit() {
-            document.getElementById('depositAmount').focus();
-        }
-
-        function updateGameUI() {
-            document.getElementById('depositedEth').textContent = gameState.deposited.toFixed(3);
-            document.getElementById('yieldEarned').textContent = gameState.yieldEarned.toFixed(3);
-            document.getElementById('capacity').textContent = gameState.capacity.toFixed(1) + ' ETH';
-            document.getElementById('progressPercent').textContent = Math.floor(gameState.progress) + '%';
-            document.getElementById('progressFill').style.width = gameState.progress + '%';
-        }
-
-        function showNotification(message, type) {
-            const existing = document.querySelector('.notification');
-            if (existing) existing.remove();
-
-            const notif = document.createElement('div');
-            notif.className = 'notification ' + type;
-            notif.textContent = message;
-            document.body.appendChild(notif);
-
-            setTimeout(() => notif.remove(), 3000);
-        }
-
-        loadTheme();
-        updateGameUI();
+        document.getElementById('incubateModal').addEventListener('click', (e) => { if (e.target.id === 'incubateModal') closeModal(); });
     </script>
 </body>
 </html>
